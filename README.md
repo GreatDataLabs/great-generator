@@ -50,6 +50,79 @@ Great Generator is built for teams that already know their schema but cannot use
 
 Great Generator is designed as a schema-first synthetic data platform: ingest schemas and metadata, understand fields and relationships, generate deterministic synthetic data, validate quality, and deliver DataFrames or files into the tools your team already uses.
 
+## Multi-model generation (Unreleased)
+
+The repository now includes a reviewable multi-model foundation: generate canonical
+synthetic entities once, then project the same logical identities and values into
+relational tables, MongoDB documents, Cassandra-style tables, Neo4j-compatible
+property graphs, and optional RDF graphs.
+
+```python
+from great_generator import generate_multimodel
+
+contract = {
+    "name": "retail",
+    "entities": {
+        "Customer": {
+            "id_attribute": "customer_id",
+            "attributes": {
+                "customer_id": "string",
+                "customer_name": "string",
+            },
+        },
+        "Order": {
+            "id_attribute": "order_id",
+            "attributes": {
+                "order_id": "string",
+                "customer_id": "string",
+                "amount": "double",
+            },
+        },
+    },
+    "relationships": [{
+        "name": "PLACED",
+        "source_entity": "Order",
+        "target_entity": "Customer",
+        "source_attribute": "customer_id",
+        "target_attribute": "customer_id",
+    }],
+}
+
+result = generate_multimodel(
+    contract,
+    rows={"Customer": 1_000, "Order": 10_000},
+    targets=["relational", "mongodb", "cassandra", "neo4j"],
+    seed=42,
+)
+
+assert result.validate_consistency()["passed"]
+```
+
+Keep generation separate from delivery, or write model-appropriate local
+artifacts when you need a portable review bundle:
+
+```python
+from great_generator import export_multimodel
+
+paths = export_multimodel(result, "./synthetic/retail")
+```
+
+```bash
+great-generator multimodel contract.yaml \
+  --rows '{"Customer": 1000, "Order": 10000}' \
+  --targets relational,mongodb,cassandra,neo4j \
+  --out ./synthetic/retail
+```
+
+The export contains canonical CSVs, target-specific artifacts, a consistency
+report, and a synthetic-data manifest. It does not connect to a database.
+
+MongoDB, Cassandra, ontology, property-graph, cross-model and remote-MCP scope is
+documented in the [multi-model architecture](docs/MULTIMODEL_ARCHITECTURE.md) and
+[gap analysis](docs/MULTIMODEL_GAP_ANALYSIS.md). DynamoDB, Cosmos DB, OpenSearch,
+Redis, remote job execution and multi-tenant artifact storage remain planned—not
+placeholder supported APIs.
+
 ## Problem Statement
 
 Real projects need production-like data outside production. Copying production records into development, QA, SIT, UAT, sandbox, demo, or performance-testing environments is often restricted because of privacy, security, PII, PHI, PCI, internal policy, or data governance concerns.
@@ -107,6 +180,11 @@ The same semantic layer recognizes IDs, email addresses, phone numbers, addresse
 - generate dimensional/star-schema examples from SQL DDL contracts
 - save generation manifests for reproducibility and provenance
 - run an optional MCP server for assistant-driven local generation workflows
+- generate nested MongoDB documents from a documented `$jsonSchema` subset
+- generate partition-aware Cassandra fixtures from a documented CQL subset
+- generate property graphs and optional ontology-constrained RDF artifacts
+- project shared logical identities across supported physical data models
+- configure a security-gated Streamable HTTP MCP resource server
 - convert generated data to Hugging Face Datasets and generate dataset cards
 - use prebuilt enterprise domain packs
 - simulate CDC records, anomalies, SCD2 history, dimensional models, and Data Vault models
@@ -158,6 +236,7 @@ Online and offline advisors are separate from generation. Anthropic, Ollama, and
 
 | Version | Release focus | What changed |
 |---|---|---|
+| Unreleased | Multi-model generation and secure remote MCP foundation | Adds MongoDB, Cassandra, RDF/ontology, property-graph and cross-model identity generation, plus a fail-closed Streamable HTTP MCP resource-server path. Additional cloud adapters, durable remote jobs and public deployment remain gated. |
 | 0.1.8 | Schema ingestion, optional MCP, SEO, org links, and architecture | Added JSON Schema ingestion, dbt `schema.yml` and `manifest.json` ingestion, CSV/YAML/JSON data dictionary ingestion, schema input docs, query-aware coverage examples, optional `great-generator[mcp]` support, local-file MCP tools, safety controls, tests, sitemap, robots.txt, SEO metadata, GreatDataLabs documentation links, and the architecture diagram. |
 | 0.1.7 | SQL DDL contracts and query-aware generation | Added canonical contracts, `parse_ddl(...)`, optional query-aware required values, partitioning, selectivity, relational join coverage, a runnable retail star-schema example, generation manifest guidance, determinism docs, benchmark methodology, and citation metadata. |
 | 0.1.6 | AI advisor planning layer | Added optional design-time advisors for schema understanding, column tagging, and realism review. Added editable `GenerationPlan` and `ColumnTags` JSON artifacts, cached Anthropic and Ollama advisor calls, offline NoOp defaults, manifest metadata, and deterministic `plan=` support in `generate_from_schema`. |
@@ -180,6 +259,14 @@ Online and offline advisors are separate from generation. Anthropic, Ollama, and
 - [Determinism and reproducibility](docs/DETERMINISM.md)
 - [Generation manifest](docs/GENERATION_MANIFEST.md)
 - [Optional MCP server](docs/MCP_SERVER.md)
+- [Multi-model architecture](docs/MULTIMODEL_ARCHITECTURE.md)
+- [Multi-model gap analysis](docs/MULTIMODEL_GAP_ANALYSIS.md)
+- [MongoDB generation](docs/MONGODB_GENERATION.md)
+- [Cassandra generation](docs/CASSANDRA_GENERATION.md)
+- [Ontology-constrained generation](docs/ONTOLOGY_GENERATION.md)
+- [Property graph generation](docs/PROPERTY_GRAPH_GENERATION.md)
+- [Cross-model consistency](docs/CROSS_MODEL_CONSISTENCY.md)
+- [Secure remote MCP](docs/REMOTE_MCP.md)
 - [Hugging Face integration](docs/HUGGINGFACE_INTEGRATION.md)
 - [Transformers advisor](docs/TRANSFORMERS_ADVISOR.md)
 - [Databricks Unity Catalog integration](docs/DATABRICKS_UNITY_CATALOG.md)
@@ -244,6 +331,16 @@ pip install "great-generator[mcp]"
 pip install "great-generator[cloud]"
 ```
 
+Optional multi-model integrations:
+
+```bash
+pip install "great-generator[mongodb]"
+pip install "great-generator[cassandra]"
+pip install "great-generator[ontology]"
+pip install "great-generator[neo4j]"
+pip install "great-generator[mcp-remote]"  # Python 3.11+
+```
+
 Install with a hyphen and import with an underscore:
 
 ```python
@@ -287,16 +384,36 @@ flowchart LR
     D --> G[generate_relational]
     D --> H[validate_query_coverage]
     D --> I[export_dataset]
+    D --> M[artifact-only NoSQL, graph,<br/>and multi-model tools]
     E --> J[Great Generator Core APIs]
     F --> J
     G --> J
     H --> J
     I --> J
+    M --> J
     J --> K[Local Output Files<br/>CSV, JSONL, Parquet]
     J --> L[Manifest and Preview]
 ```
 
 See [docs/MCP_SERVER.md](docs/MCP_SERVER.md) for client configuration, safety limits, output behavior, example prompts, and troubleshooting.
+
+### Secure remote MCP (Unreleased)
+
+Streamable HTTP is opt-in and fail-closed. Internet-facing configuration requires
+an external OAuth issuer, audience, JWKS URL and HTTPS public resource URL. Great
+Generator verifies access tokens and enforces tool-specific scopes; it does not
+implement or replace an authorization server. Exact Host/Origin allowlists,
+request/session bounds and token-resource validation are enabled for the remote
+profile.
+
+```bash
+great-generator-mcp --transport streamable-http
+```
+
+Unauthenticated HTTP is permitted only with an explicit development flag on a
+loopback bind. Do not expose that mode through public ingress or a tunnel. See
+[remote MCP](docs/REMOTE_MCP.md), [security](docs/REMOTE_MCP_SECURITY.md), and
+[deployment](docs/REMOTE_MCP_DEPLOYMENT.md).
 
 ## Quick Start: Generate Data from Schema
 

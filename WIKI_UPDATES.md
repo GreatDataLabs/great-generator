@@ -586,3 +586,103 @@ No. It means every measured requirement in the explicit supported denominator wa
 ### Are invalid records mixed into the valid dataset?
 
 No. Requested invalid examples are returned as separately labeled negative datasets so the valid baseline remains suitable for integrity checks.
+# Multi-model and remote MCP wiki updates (Unreleased)
+
+The following pages are copy-paste-ready for the separate GitHub Wiki repository.
+Only implemented scope is described as current; gated work is labeled clearly.
+
+## Home.md additions
+
+- **Multi-model consistency**: Generate canonical entities once and project stable
+  identities into relational, MongoDB, Cassandra-style, property-graph and optional
+  RDF representations.
+- **MongoDB generation**: Create nested documents from a documented `$jsonSchema`
+  subset and export JSONL or Extended JSON.
+- **Cassandra generation**: Parse a documented CQL subset and generate partition-
+  aware test data with clustering and static-column validation.
+- **Ontology and graph generation**: Generate RDF instances, synthetic ontology
+  structures and Neo4j-compatible property graph artifacts.
+- **Remote MCP foundation**: Use a security-gated Streamable HTTP resource server
+  with an external OAuth provider. Public multi-tenant deployment remains gated.
+
+Links: [Multi-model Architecture](Multi-model-Architecture) ·
+[MongoDB](MongoDB-Generation) · [Cassandra](Cassandra-Generation) ·
+[Ontology](Ontology-Generation) · [Remote MCP](Remote-MCP)
+
+---
+
+## Multi-model-Architecture.md
+
+Great Generator uses one canonical entity contract and deterministic identity
+registry. Target adapters reshape generated data without regenerating shared
+attributes. Run `result.validate_consistency()` to verify identities, shared
+attribute values, row counts and relationships across projections. Use
+`export_multimodel(...)` or the `great-generator multimodel` CLI command to write
+a local review bundle and manifest.
+
+See the repository guide:
+`docs/MULTIMODEL_ARCHITECTURE.md`.
+
+---
+
+## MongoDB-Generation.md
+
+Use `great_generator.nosql.generate_mongodb(...)` with MongoDB `$jsonSchema`,
+standard JSON Schema or a Python mapping. Nested documents, arrays, common BSON
+types, enums, bounds and explicit references are supported. Live writes require an
+explicit PyMongo collection and `allow_write=True`; destructive operations are not
+implemented.
+
+---
+
+## Cassandra-Generation.md
+
+Use `parse_cql_schema(...)` and `generate_cassandra(...)` for the documented CQL
+subset. Composite partition keys, clustering columns/order, static columns, hot and
+skewed partition scenarios, and primary-key validation are supported. The library
+returns a DataFrame and a parameterized insert template; it does not execute
+millions of literal statements. An insert-only caller-session writer is available
+with explicit `allow_write=True`; no schema-changing operation is implemented.
+
+---
+
+## Ontology-Generation.md
+
+Install `great-generator[ontology]` to generate RDF instances from explicit OWL
+class/property declarations, validate supplied SHACL shapes, or create synthetic
+ontology structures. RDF syntax, OWL logic and SHACL validation are distinct; Great
+Generator does not claim complete OWL reasoning.
+
+---
+
+## Remote-MCP.md
+
+Stdio remains the default. Streamable HTTP requires `great-generator[mcp-remote]`
+and Python 3.11+. Public configuration requires HTTPS and a real external OAuth
+issuer, audience and JWKS URL. Great Generator is a resource server; it never issues
+tokens. Unauthenticated mode is an explicit loopback-only development option.
+Host/Origin allowlists, request/session bounds, token-resource validation and
+per-tool scopes are enforced. The shared registry exposes artifact-only MongoDB,
+Cassandra, property-graph and multi-model generation tools without database writes.
+
+Multi-tenant artifact storage, durable background jobs and quotas are required
+before public production exposure.
+
+---
+
+## FAQ.md additions
+
+### Does multi-model mean Great Generator migrates databases?
+
+No. It generates synthetic data and target-specific artifacts. It is not a database
+migration or administration platform.
+
+### Does remote MCP include an OAuth server?
+
+No. Configure a standards-compliant external identity provider. Great Generator
+only verifies access tokens as an OAuth resource server.
+
+### Are DynamoDB, Cosmos DB, OpenSearch and Redis supported now?
+
+Not yet. They remain planned until each adapter has meaningful generation,
+validation, examples and tests. No placeholder APIs are advertised.

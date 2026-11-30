@@ -601,3 +601,63 @@ print(plan["fields"])
 ```
 
 Each field includes the column name, dtype, inferred semantic type, confidence, reason, and generator description.
+# Multi-model APIs (Unreleased)
+
+## `generate_multimodel(...)`
+
+```python
+from great_generator import generate_multimodel
+
+result = generate_multimodel(
+    contract,
+    rows={"Customer": 1_000, "Order": 10_000},
+    targets=["relational", "mongodb", "cassandra", "neo4j"],
+    seed=42,
+)
+```
+
+Returns `MultiModelResult` with `canonical`, `projections`, `identity_registry`,
+`validate_consistency()` and `manifest()`. Optional RDF projection requires the
+`ontology` extra.
+
+## `export_multimodel(...)`
+
+```python
+from great_generator import export_multimodel
+
+paths = export_multimodel(result, "./synthetic/retail", overwrite=False)
+```
+
+Writes local canonical and target-specific artifacts plus `manifest.json`. It
+does not connect to MongoDB, Cassandra, Neo4j, or an RDF store.
+
+## NoSQL adapters
+
+```python
+from great_generator.nosql import (
+    generate_mongodb,
+    parse_cql_schema,
+    generate_cassandra,
+)
+```
+
+- `generate_mongodb(schema, documents=..., seed=...)` returns nested dictionaries.
+- `validate_mongodb_documents(...)` validates the supported schema subset.
+- `export_mongodb(...)` writes JSONL, JSON or Extended JSON.
+- `write_mongodb(...)` is insert-only and requires `allow_write=True`.
+- `parse_cql_schema(...)` returns `CassandraTableSchema`.
+- `generate_cassandra(...)` returns a partition-aware Pandas DataFrame.
+- `validate_cassandra(...)` reports Cassandra key/partition invariants.
+- `cql_insert_template(...)` returns a parameterized statement.
+- `write_cassandra(...)` is insert-only, accepts a caller-supplied session and
+  requires `allow_write=True`.
+
+## Graph and ontology adapters
+
+```python
+from great_generator.graph import generate_property_graph
+from great_generator.ontology import generate_from_ontology, generate_synthetic_ontology
+```
+
+Ontology APIs require `great-generator[ontology]`. They implement an explicit
+RDF/OWL/SHACL subset and do not claim complete OWL reasoning.
