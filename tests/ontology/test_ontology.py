@@ -42,7 +42,9 @@ def test_generate_instances_from_explicit_ontology(tmp_path):
         @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
         @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
         ex:Customer a owl:Class .
+        ex:Order a owl:Class .
         ex:customerName a owl:DatatypeProperty ; rdfs:domain ex:Customer ; rdfs:range xsd:string .
+        ex:orderAmount a owl:DatatypeProperty ; rdfs:domain ex:Order ; rdfs:range xsd:decimal .
         """,
         encoding="utf-8",
     )
@@ -63,7 +65,9 @@ def test_generate_from_ontology_runs_independent_shacl_validation(tmp_path):
         @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
         @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
         ex:Customer a owl:Class .
+        ex:Order a owl:Class .
         ex:customerName a owl:DatatypeProperty ; rdfs:domain ex:Customer ; rdfs:range xsd:string .
+        ex:orderAmount a owl:DatatypeProperty ; rdfs:domain ex:Order ; rdfs:range xsd:decimal .
         """,
         encoding="utf-8",
     )
@@ -80,13 +84,20 @@ def test_generate_from_ontology_runs_independent_shacl_validation(tmp_path):
                 sh:minCount 1 ;
                 sh:datatype xsd:string
             ] .
+        ex:OrderShape a sh:NodeShape ;
+            sh:targetClass ex:Order ;
+            sh:property [
+                sh:path ex:orderAmount ;
+                sh:minCount 1 ;
+                sh:datatype xsd:decimal
+            ] .
         """,
         encoding="utf-8",
     )
 
     result = generate_from_ontology(
         ontology_path,
-        entities={"Customer": 4},
+        entities={"Customer": 4, "Order": 6},
         shapes=shapes_path,
         seed=10,
     )

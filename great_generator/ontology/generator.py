@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -306,7 +307,9 @@ def _literal_value(
 ) -> Any:
     if dtype == rdflib.XSD.integer:
         return rdflib.Literal(index + prop_index + 1, datatype=dtype)
-    if dtype in {rdflib.XSD.decimal, rdflib.XSD.double, rdflib.XSD.float}:
+    if dtype == rdflib.XSD.decimal:
+        return rdflib.Literal(Decimal(str(round((index + 1) * 1.25, 2))), datatype=dtype)
+    if dtype in {rdflib.XSD.double, rdflib.XSD.float}:
         return rdflib.Literal(round((index + 1) * 1.25, 2), datatype=dtype)
     if dtype in {rdflib.XSD.date, rdflib.XSD.dateTime}:
         value = f"2026-01-{(index % 28) + 1:02d}"
