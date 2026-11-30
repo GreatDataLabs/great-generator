@@ -9,6 +9,12 @@ from great_generator.mcp.config import MCPConfig
 from great_generator.mcp.safety import GreatGeneratorMCPError
 from great_generator.mcp.tools.export_dataset_tool import export_dataset_tool
 from great_generator.mcp.tools.generate_from_schema_tool import generate_from_schema_tool
+from great_generator.mcp.tools.generate_multimodel_tool import (
+    generate_cassandra_data_tool,
+    generate_mongodb_documents_tool,
+    generate_multimodel_dataset_tool,
+    generate_property_graph_tool,
+)
 from great_generator.mcp.tools.generate_relational_tool import generate_relational_tool
 from great_generator.mcp.tools.parse_ddl_tool import parse_ddl_tool
 from great_generator.mcp.tools.validate_query_coverage_tool import validate_query_coverage_tool
@@ -152,3 +158,110 @@ def test_export_dataset_writes_requested_format(tmp_path):
     assert result["output_files"] == [str(output_path)]
     assert output_path.exists()
     assert result["row_counts"] == 4
+
+
+def test_generate_mongodb_tool_writes_validated_jsonl(tmp_path):
+    config = MCPConfig(allowed_root=tmp_path)
+    result = generate_mongodb_documents_tool(
+        {
+            "bsonType": "object",
+            "required": ["_id", "email"],
+            "properties": {
+                "_id": {"bsonType": "objectId"},
+                "email": {"bsonType": "string", "format": "email"},
+            },
+        },
+        5,
+        "mongodb",
+        seed=42,
+        config=config,
+    )
+
+    assert result["validation_status"] == "passed"
+    assert result["records_generated"] == 5
+    assert (tmp_path / "mongodb" / "documents.jsonl").exists()
+
+
+def test_generate_cassandra_tool_writes_partition_validated_csv(tmp_path):
+    config = MCPConfig(allowed_root=tmp_path)
+    result = generate_cassandra_data_tool(
+        """
+        CREATE TABLE demo.events (
+            tenant_id text,
+            event_time timestamp,
+            event_id timeuuid,
+            value double,
+            PRIMARY KEY (tenant_id, event_time, event_id)
+        );
+        """,
+        12,
+        "cassandra",
+        partition_profile={"target_partitions": 3},
+        seed=42,
+        config=config,
+    )
+
+    assert result["validation_status"] == "passed"
+    assert result["records_generated"] == 12
+    assert (tmp_path / "cassandra" / "events.csv").exists()
+
+
+def test_generate_property_graph_tool_is_bounded_and_validated(tmp_path):
+    config = MCPConfig(allowed_root=tmp_path)
+    schema = {
+        "nodes": {
+            "Customer": {"id": "customer_id", "properties": {"name": "string"}},
+            "Order": {"id": "order_id", "properties": {"amount": "double"}},
+        },
+        "relationships": {"PLACED": {"from": "Customer", "to": "Order"}},
+    }
+    result = generate_property_graph_tool(
+        schema,
+        {"Customer": 3, "Order": 6},
+        {"PLACED": 6},
+        "graph",
+        seed=42,
+        config=config,
+    )
+
+    assert result["validation_status"] == "passed"
+    assert result["records_generated"] == {"nodes": 9, "relationships": 6}
+    assert (tmp_path / "graph" / "nodes_Customer.csv").exists()
+
+
+def test_generate_multimodel_tool_preserves_consistency_and_manifest(tmp_path):
+    config = MCPConfig(allowed_root=tmp_path)
+    contract = {
+        "name": "mcp-retail",
+        "entities": {
+            "Customer": {
+                "id_attribute": "customer_id",
+                "attributes": {"customer_id": "string", "name": "string"},
+            },
+            "Order": {
+                "id_attribute": "order_id",
+                "attributes": {"order_id": "string", "customer_id": "string"},
+            },
+        },
+        "relationships": [
+            {
+                "name": "PLACED",
+                "source_entity": "Order",
+                "target_entity": "Customer",
+                "source_attribute": "customer_id",
+                "target_attribute": "customer_id",
+            }
+        ],
+    }
+    result = generate_multimodel_dataset_tool(
+        contract,
+        {"Customer": 3, "Order": 9},
+        "multimodel",
+        targets=["relational", "mongodb", "neo4j"],
+        seed=42,
+        config=config,
+    )
+
+    assert result["validation_status"] == "passed"
+    assert result["row_counts"] == {"Customer": 3, "Order": 9}
+    assert (tmp_path / "multimodel" / "manifest.json").exists()
