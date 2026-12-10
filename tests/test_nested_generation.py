@@ -254,3 +254,100 @@ def test_nested_existing_foreign_key_type_mismatch():
 
     with pytest.raises(ValueError, match="has type 'string'.*has type 'int'"):
         generate_nested(spec)
+
+
+def test_nested_inline_reference():
+    spec = {
+        "faculty": {
+            "schema": "faculty_id int primary key",
+            "rows": 5,
+            "children": {
+                "subject": {
+                    "schema": "subject_id int primary key, faculty_id int references faculty.faculty_id",
+                    "rows": 20,
+                }
+            },
+        }
+    }
+    data = generate_nested(spec, seed=7)
+    assert data["subject"].columns.tolist().count("faculty_id") == 1
+    assert set(data["subject"]["faculty_id"]).issubset(data["faculty"]["faculty_id"])
+
+
+def test_nested_inline_reference_to_later_table():
+    spec = {
+        "faculty": {
+            "schema": "faculty_id int primary key, campus_id int references campus.campus_id",
+            "rows": 5,
+            "children": {"subject": {"schema": "subject_id int primary key", "rows": 10}},
+        },
+        "campus": {"schema": "campus_id int primary key", "rows": 3},
+    }
+    data = generate_nested(spec, seed=7)
+    assert set(data["faculty"]["campus_id"]).issubset(data["campus"]["campus_id"])
+
+
+@pytest.mark.parametrize("dtype", ["string", "uuid", "varchar(24)", "decimal(12, 2)"])
+def test_nested_auto_fk_inherits_parent_type(dtype):
+    from great_generator.schemas.nested import flatten_nested_spec
+    from great_generator.schemas.relational import relational_schema_from_specs
+
+    spec = {
+        "faculty": {
+            "schema": f"faculty_key {dtype} primary key",
+            "rows": 5,
+            "children": {"subject": {"schema": "subject_id int primary key", "rows": 20}},
+        }
+    }
+    tables, relationships = flatten_nested_spec(spec)
+    schema, _ = relational_schema_from_specs(tables, relationships=relationships)
+    fk = next(c for c in schema.tables["subject"].columns if c.name == "faculty_id")
+    assert fk.dtype == dtype
+    data = generate_nested(spec, seed=7)
+    assert set(data["subject"]["faculty_id"]).issubset(data["faculty"]["faculty_key"])
+
+
+@pytest.mark.parametrize(
+    ("parent_type", "child_type"),
+    [("integer", "int"), ("int", "INTEGER"), ("bigint", "long"), ("boolean", "bool")],
+)
+def test_nested_fk_accepts_type_aliases(parent_type, child_type):
+    spec = {
+        "faculty": {
+            "schema": f"faculty_id {parent_type} primary key",
+            "rows": 5,
+            "children": {
+                "subject": {
+                    "schema": f"subject_id int primary key, faculty_id {child_type}",
+                    "rows": 10,
+                }
+            },
+        }
+    }
+    data = generate_nested(spec, seed=7)
+    assert set(data["subject"]["faculty_id"]).issubset(data["faculty"]["faculty_id"])
+
+
+def test_nested_normalizes_table_names():
+    spec = {
+        " faculty ": {
+            "schema": "faculty_id int primary key",
+            "rows": 5,
+            "children": {" subject ": {"schema": "subject_id int primary key", "rows": 10}},
+        }
+    }
+    data = generate_nested(spec, seed=7)
+    assert set(data) == {"faculty", "subject"}
+    assert set(data["subject"]["faculty_id"]).issubset(data["faculty"]["faculty_id"])
+
+
+def test_nested_normalized_name_collision():
+    spec = {
+        "faculty": {
+            "schema": "faculty_id int primary key",
+            "children": {" subject ": {"schema": "subject_id int primary key"}},
+        },
+        "subject": {"schema": "subject_id int primary key"},
+    }
+    with pytest.raises(ValueError, match="Duplicate table name 'subject'"):
+        generate_nested(spec)

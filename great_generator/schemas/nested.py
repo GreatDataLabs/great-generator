@@ -1,9 +1,13 @@
 """Flatten nested relational specifications into flat tables and relationships."""
 
+from __future__ import annotations
+
 from collections.abc import Mapping
 from typing import Any
 
-from great_generator.schemas.relational import relational_schema_from_specs
+from great_generator.schemas.models import ColumnSpec
+from great_generator.schemas.relational import _parse_table_spec
+from great_generator.schemas.semantic import dtype_kind
 
 
 def flatten_nested_spec(nested_spec: Mapping[str, Any]) -> tuple[dict[str, Any], list[str]]:
@@ -19,7 +23,7 @@ def flatten_nested_spec(nested_spec: Mapping[str, Any]) -> tuple[dict[str, Any],
     tables: dict[str, Any] = {}
     relationships: list[str] = []
 
-    def walk(node: Mapping[str, Any], parent: tuple[str, str] | None = None) -> None:
+    def walk(node: Mapping[str, Any], parent: tuple[str, ColumnSpec] | None = None) -> None:
         if not isinstance(node, Mapping):
             raise ValueError("'children' must be a mapping of table names to table specifications.")
 
@@ -28,6 +32,7 @@ def flatten_nested_spec(nested_spec: Mapping[str, Any]) -> tuple[dict[str, Any],
                 raise ValueError(f"Table specification for '{table_name}' must be a mapping.")
             if not isinstance(table_name, str) or not table_name.strip():
                 raise ValueError("Table names must be non-empty strings.")
+            table_name = table_name.strip()
             if table_name in tables:
                 raise ValueError(f"Duplicate table name '{table_name}' in nested specification.")
             if "schema" not in spec and "columns" not in spec:
@@ -37,13 +42,13 @@ def flatten_nested_spec(nested_spec: Mapping[str, Any]) -> tuple[dict[str, Any],
             children = table_spec.pop("children", {})
             table_spec.pop("fk", None)
 
-            # Resolve primary-key metadata using the same parser used by generation.
-            parsed_schema, _ = relational_schema_from_specs({table_name: table_spec}, rows=0)
-            parsed_table = parsed_schema.tables[table_name]
-            primary_key = parsed_table.primary_key
+            # Parse metadata without validating references against an incomplete table map.
+            # generate_relational validates the references after all tables are flattened.
+            parsed_table, _, _ = _parse_table_spec(table_name, table_spec)
 
             if parent is not None:
-                parent_name, parent_pk = parent
+                parent_name, parent_column = parent
+                parent_pk = parent_column.name
                 fk_col = spec.get("fk", f"{parent_name}_id")
                 if not isinstance(fk_col, str) or not fk_col.strip():
                     raise ValueError(
@@ -59,18 +64,18 @@ def flatten_nested_spec(nested_spec: Mapping[str, Any]) -> tuple[dict[str, Any],
                             f"Cannot automatically add foreign key '{fk_col}' to non-string schema "
                             f"for table '{table_name}'. Declare the FK column in the schema."
                         )
-                    table_spec["schema"] = f"{schema}, {fk_col} int"
+                    fk_dtype = _foreign_key_dtype(parent_column)
+                    if schema.strip().lower().startswith("struct<") and schema.strip().endswith(
+                        ">"
+                    ):
+                        table_spec["schema"] = f"{schema.strip()[:-1]}, {fk_col} {fk_dtype}>"
+                    else:
+                        table_spec["schema"] = f"{schema}, {fk_col} {fk_dtype}"
                 else:
                     child_column = next(
                         column for column in parsed_table.columns if column.name == fk_col
                     )
-                    parent_table = relational_schema_from_specs(
-                        {parent_name: tables[parent_name]}, rows=0
-                    )[0].tables[parent_name]
-                    parent_column = next(
-                        column for column in parent_table.columns if column.name == parent_pk
-                    )
-                    if child_column.dtype != parent_column.dtype:
+                    if dtype_kind(child_column.dtype) != dtype_kind(parent_column.dtype):
                         raise ValueError(
                             f"Foreign key column '{table_name}.{fk_col}' has type "
                             f"'{child_column.dtype}', but parent key '{parent_name}.{parent_pk}' "
@@ -82,7 +87,37 @@ def flatten_nested_spec(nested_spec: Mapping[str, Any]) -> tuple[dict[str, Any],
                 relationships.append(f"{table_name}.{fk_col} -> {parent_name}.{parent_pk}")
 
             tables[table_name] = table_spec
-            walk(children, (table_name, primary_key))
+            if not isinstance(children, Mapping):
+                raise ValueError(
+                    "'children' must be a mapping of table names to table specifications."
+                )
+            if children:
+                primary_column = next(
+                    (
+                        column
+                        for column in parsed_table.columns
+                        if column.name == parsed_table.primary_key
+                    ),
+                    None,
+                )
+                if primary_column is None:
+                    raise ValueError(f"Parent table '{table_name}' must define a primary key.")
+                walk(children, (table_name, primary_column))
 
     walk(nested_spec)
     return tables, relationships
+
+
+def _foreign_key_dtype(column: ColumnSpec) -> str:
+    """Preserve the declared type and parameters from the parent key."""
+    dtype = column.dtype
+    if "(" not in dtype:
+        if dtype_kind(dtype) == "decimal" and column.precision is not None:
+            scale = column.scale if column.scale is not None else 0
+            return f"{dtype}({column.precision},{scale})"
+        if (
+            dtype.lower().strip() in {"varchar", "char", "nvarchar", "nchar"}
+            and column.max_length is not None
+        ):
+            return f"{dtype}({column.max_length})"
+    return dtype
