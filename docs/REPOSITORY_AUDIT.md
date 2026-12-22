@@ -37,7 +37,7 @@ import enterprise_synth
 
 - Package name: `great-generator`
 - Import name: `great_generator`
-- Current package version in `pyproject.toml`: `0.1.8`
+- Current package version in `pyproject.toml`: `0.2.0`
 - Python support: `>=3.9`
 - Required runtime dependencies: Pandas, NumPy, PyArrow, Faker, and SQLGlot.
 - Spark, Delta, advisor, dbt/schema-ingestion, MCP, and development dependencies are optional extras.

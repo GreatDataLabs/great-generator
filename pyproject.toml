@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "great-generator"
-version = "0.1.8"
-description = "Schema-first synthetic data and contract-driven SQL test dataset generation for Pandas and Spark."
+version = "0.2.0"
+description = "Schema-first, contract-driven synthetic data generation for Pandas, Spark, SQL testing, NoSQL, and graphs."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
@@ -101,11 +101,6 @@ mcp-remote = [
 mongodb = ["pymongo>=4.6"]
 cassandra = ["cassandra-driver>=3.29"]
 ontology = ["rdflib>=7.0", "pyshacl>=0.30"]
-neo4j = ["neo4j>=5.0"]
-dynamodb = ["boto3>=1.34"]
-cosmos = ["azure-cosmos>=4.7"]
-opensearch = ["opensearch-py>=2.5"]
-redis = ["redis>=5.0"]
 dbt = ["pyyaml>=6.0"]
 databricks = ["databricks-sdk>=0.38.0"]
 schema-ingest = ["pyyaml>=6.0"]

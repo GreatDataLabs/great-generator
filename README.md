@@ -50,7 +50,7 @@ Great Generator is built for teams that already know their schema but cannot use
 
 Great Generator is designed as a schema-first synthetic data platform: ingest schemas and metadata, understand fields and relationships, generate deterministic synthetic data, validate quality, and deliver DataFrames or files into the tools your team already uses.
 
-## Multi-model generation (Unreleased)
+## Multi-model generation
 
 The repository now includes a reviewable multi-model foundation: generate canonical
 synthetic entities once, then project the same logical identities and values into
@@ -236,7 +236,7 @@ Online and offline advisors are separate from generation. Anthropic, Ollama, and
 
 | Version | Release focus | What changed |
 |---|---|---|
-| Unreleased | Multi-model generation and secure remote MCP foundation | Adds MongoDB, Cassandra, RDF/ontology, property-graph and cross-model identity generation, plus a fail-closed Streamable HTTP MCP resource-server path. Additional cloud adapters, durable remote jobs and public deployment remain gated. |
+| 0.2.0 | Contract-driven and multi-model synthetic data | Added SQL workload contracts, Unity Catalog metadata generation, workflow skills, platform examples, cloud exports, Hugging Face interoperability, MongoDB and Cassandra generation, RDF/ontology and property-graph generation, cross-model identity consistency, and an experimental fail-closed Streamable HTTP MCP resource-server path. |
 | 0.1.8 | Schema ingestion, optional MCP, SEO, org links, and architecture | Added JSON Schema ingestion, dbt `schema.yml` and `manifest.json` ingestion, CSV/YAML/JSON data dictionary ingestion, schema input docs, query-aware coverage examples, optional `great-generator[mcp]` support, local-file MCP tools, safety controls, tests, sitemap, robots.txt, SEO metadata, GreatDataLabs documentation links, and the architecture diagram. |
 | 0.1.7 | SQL DDL contracts and query-aware generation | Added canonical contracts, `parse_ddl(...)`, optional query-aware required values, partitioning, selectivity, relational join coverage, a runnable retail star-schema example, generation manifest guidance, determinism docs, benchmark methodology, and citation metadata. |
 | 0.1.6 | AI advisor planning layer | Added optional design-time advisors for schema understanding, column tagging, and realism review. Added editable `GenerationPlan` and `ColumnTags` JSON artifacts, cached Anthropic and Ollama advisor calls, offline NoOp defaults, manifest metadata, and deterministic `plan=` support in `generate_from_schema`. |
@@ -337,9 +337,12 @@ Optional multi-model integrations:
 pip install "great-generator[mongodb]"
 pip install "great-generator[cassandra]"
 pip install "great-generator[ontology]"
-pip install "great-generator[neo4j]"
 pip install "great-generator[mcp-remote]"  # Python 3.11+
 ```
+
+Property-graph generation and Neo4j-compatible CSV/JSON artifacts are included in
+the base package. A Neo4j driver is only needed when your own application loads the
+artifacts into a database.
 
 Install with a hyphen and import with an underscore:
 
@@ -397,7 +400,7 @@ flowchart LR
 
 See [docs/MCP_SERVER.md](docs/MCP_SERVER.md) for client configuration, safety limits, output behavior, example prompts, and troubleshooting.
 
-### Secure remote MCP (Unreleased)
+### Secure remote MCP (experimental)
 
 Streamable HTTP is opt-in and fail-closed. Internet-facing configuration requires
 an external OAuth issuer, audience, JWKS URL and HTTPS public resource URL. Great

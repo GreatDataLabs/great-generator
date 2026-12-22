@@ -51,7 +51,7 @@
         "description": "Python package for synthetic non-production datasets from schemas, SQL DDL, JSON Schema, dbt metadata, data dictionaries, relationships, and generation plans.",
         "downloadUrl": "https://pypi.org/project/great-generator/",
         "image": "https://greatdatalabs.github.io/great-generator/assets/great-generator-logo.png",
-        "softwareVersion": "0.1.8",
+        "softwareVersion": "0.2.0",
         "author": {
           "@type": "Person",
           "name": "Ravi Kiran Pagidi"
@@ -172,7 +172,7 @@ df = generate_from_schema(contract, rows=1000, seed=42)</code></pre>
 
     <section class="section" id="multimodel">
       <div class="section-heading">
-        <p class="eyebrow">Unreleased repository preview</p>
+        <p class="eyebrow">Available in 0.2.0</p>
         <h2>One synthetic entity system, projected into multiple data models.</h2>
         <p>Generate canonical entities once and preserve their logical identities across relational tables, MongoDB documents, Cassandra-style rows, Neo4j-compatible property graphs, and optional RDF graphs. Target adapters reshape data without regenerating shared values.</p>
       </div>
@@ -207,10 +207,10 @@ pip install "great-generator[mcp-remote]"
 pip install "great-generator[mongodb]"
 pip install "great-generator[cassandra]"
 pip install "great-generator[ontology]"
-pip install "great-generator[neo4j]"
 pip install "great-generator[cloud]"
 pip install "great-generator[hf]"
 pip install "great-generator[transformers]"</code></pre>
+        <p class="note">Property-graph generation and Neo4j-compatible artifacts are available in the base package. A database driver is only needed when your own application loads those artifacts.</p>
         <pre><code>import great_generator
 
 from great_generator import generate_from_schema
@@ -618,7 +618,7 @@ benchmarks/results_template/benchmark_results_template.csv</code></pre>
       <div>
         <p class="eyebrow">Optional MCP server</p>
         <h2>Let assistants generate local synthetic datasets without returning large data in chat.</h2>
-        <p>Install <code>great-generator[mcp]</code> to expose selected Great Generator tools over local stdio MCP. An unreleased <code>mcp-remote</code> extra adds a fail-closed Streamable HTTP resource-server path for Python 3.11+ with external OAuth/JWKS verification and tool scopes.</p>
+        <p>Install <code>great-generator[mcp]</code> to expose selected Great Generator tools over local stdio MCP. The experimental <code>mcp-remote</code> extra adds a fail-closed Streamable HTTP resource-server path for Python 3.11+ with external OAuth/JWKS verification and tool scopes.</p>
         <p class="note">The MCP server does not introduce a new generation engine, does not call external APIs by default, does not send data to production systems, and does not overwrite files unless `overwrite=True`.</p>
       </div>
       <div class="code-stack">
@@ -698,6 +698,7 @@ great-generator-mcp --transport streamable-http</code></pre>
         <table>
           <thead><tr><th>Version</th><th>Focus</th><th>Highlights</th></tr></thead>
           <tbody>
+            <tr><td>0.2.0</td><td>Contract-driven and multi-model synthetic data</td><td>SQL workload contracts, Unity Catalog generation, workflow skills, platform examples, cloud exports, Hugging Face helpers, MongoDB, Cassandra, RDF/ontology, property graphs, cross-model consistency, and experimental secure remote MCP.</td></tr>
             <tr><td>0.1.8</td><td>Schema ingestion, optional MCP, SEO, org links, and architecture</td><td>JSON Schema, dbt metadata, CSV/YAML/JSON data dictionaries, query-aware examples, `great-generator[mcp]`, local-file tools, safety controls, tests, sitemap, robots.txt, SEO metadata, GreatDataLabs links, and architecture diagram.</td></tr>
             <tr><td>0.1.7</td><td>SQL DDL ingestion and query-aware generation</td><td>`parse_ddl(...)`, canonical contracts, parser diagnostics, documented ANSI/Spark/Databricks subset, required values, partitions, selectivity, and join coverage.</td></tr>
             <tr><td>0.1.6</td><td>AI advisor planning layer</td><td>Advisors, `GenerationPlan`, `ColumnTags`, cached advisor calls, manifest metadata, and `plan=` support.</td></tr>

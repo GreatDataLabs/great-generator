@@ -1,9 +1,9 @@
 # Agent Skills repository audit and design decisions
 
 Audited 2026-10-24, source baseline `c42a7abdf969e4631d1e5be2dfb75aff2eb68c03`.
-Package metadata and `__version__`: **0.1.8**. Main also has unreleased platform,
-Hugging Face, cloud-export and benchmark work. This layer does not promote those
-features to a published release or change Python package behavior.
+Package metadata and `__version__` at the audit baseline: **0.1.8**. The audited
+platform, Hugging Face, cloud-export, and benchmark work was subsequently included
+in **0.2.0**. This historical audit does not independently change package behavior.
 
 ## Evidence and workflow fit
 

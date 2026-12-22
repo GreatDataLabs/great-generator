@@ -586,7 +586,7 @@ No. It means every measured requirement in the explicit supported denominator wa
 ### Are invalid records mixed into the valid dataset?
 
 No. Requested invalid examples are returned as separately labeled negative datasets so the valid baseline remains suitable for integrity checks.
-# Multi-model and remote MCP wiki updates (Unreleased)
+# Multi-model and remote MCP wiki updates (0.2.0)
 
 The following pages are copy-paste-ready for the separate GitHub Wiki repository.
 Only implemented scope is described as current; gated work is labeled clearly.

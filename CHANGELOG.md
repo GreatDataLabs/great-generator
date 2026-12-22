@@ -8,7 +8,8 @@ This project follows semantic versioning once public releases begin.
 
 | Version | Date | Release focus | Main changes |
 |---|---:|---|---|
-| Unreleased | TBD | Contract-driven SQL test datasets, Unity Catalog generation, workflow skills, and ecosystem integrations | SQL workload contracts, deterministic predicate/join/boundary witnesses, explicit coverage reports, separate negative datasets, optional Unity Catalog metadata ingestion, workflow skills, platform notebooks, cloud exports, Hugging Face helpers, and benchmark harnesses |
+| Unreleased | TBD | Next development cycle | No unreleased changes yet |
+| 0.2.0 | 2026-12-22 | Contract-driven and multi-model synthetic data | SQL workload contracts, Unity Catalog metadata generation, workflow skills, platform examples, cloud exports, Hugging Face interoperability, MongoDB and Cassandra generation, ontology and property-graph generation, cross-model consistency, and experimental secure remote MCP |
 | 0.1.8 | 2026-09-16 | Schema ingestion, optional MCP server, org documentation, and architecture | JSON Schema ingestion, dbt metadata ingestion, CSV/YAML/JSON data dictionary ingestion, query-aware examples, optional `great-generator[mcp]` extra, local-file MCP tools, safety controls, tests, sitemap, robots.txt, SEO metadata, GreatDataLabs documentation links, and architecture diagram |
 | 0.1.7 | 2026-08-15 | SQL DDL contracts and query-aware generation | Canonical contracts, `parse_ddl(...)`, stable contract hashing, structured parser diagnostics, documented ANSI/Spark/Databricks `CREATE TABLE` subset, optional query-aware generation, a runnable retail star-schema example, generation manifests, determinism docs, benchmark methodology, and citation metadata |
 | 0.1.6 | 2026-07-11 | AI advisor planning layer | Optional design-time advisors, editable plans and tags, advisor cache, manifest metadata, and deterministic `plan=` support for schema generation |
@@ -20,6 +21,14 @@ This project follows semantic versioning once public releases begin.
 | 0.1.0 | 2026-06-19 | Initial public release | Package identity, domain packs, Pandas and Spark engines, exports, CDC, anomalies, schema generation, and relational generation |
 
 ## Unreleased
+
+No unreleased changes yet.
+
+## 0.2.0 - 2026-12-22
+
+Contract-driven and multi-model synthetic data release. This release adds substantial
+new public APIs while preserving existing schema, relational, domain, Pandas, and Spark
+generation behavior.
 
 ### Added
 

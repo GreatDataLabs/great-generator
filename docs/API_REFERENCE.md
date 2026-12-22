@@ -601,7 +601,7 @@ print(plan["fields"])
 ```
 
 Each field includes the column name, dtype, inferred semantic type, confidence, reason, and generator description.
-# Multi-model APIs (Unreleased)
+# Multi-model APIs (0.2.0)
 
 ## `generate_multimodel(...)`
 
