@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,7 +27,7 @@ jobs:
           path: dist/
 
   publish-testpypi:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build
     environment: testpypi
     permissions:
