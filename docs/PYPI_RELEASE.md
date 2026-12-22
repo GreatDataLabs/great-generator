@@ -7,7 +7,7 @@ Great Generator publishes to PyPI through GitHub Actions and PyPI Trusted Publis
 - PyPI project/package name: `great-generator`
 - Python import name: `great_generator`
 - GitHub repository: `GreatDataLabs/great-generator`
-- Current release version: `0.1.8`
+- Current release version: `0.2.0`
 
 ## One-time PyPI Trusted Publisher setup
 
@@ -106,9 +106,14 @@ Recommended path:
 
 1. Push all release-ready changes to `main`.
 2. Confirm the version has not already been published on PyPI.
-3. Create and push a version tag, for example `v0.1.8`.
-4. GitHub Actions runs `.github/workflows/release-pypi.yml` and publishes to PyPI through Trusted Publishing.
-5. Optionally create a GitHub release from the same tag using the matching release-notes document, such as `docs/RELEASE_0_1_8.md`.
+3. Create and publish a GitHub release with a new version tag, for example `v0.2.0`,
+   using the matching release-notes document such as `docs/RELEASE_0_2_0.md`.
+4. The published-release event runs `.github/workflows/release-pypi.yml` once and
+   publishes to PyPI through Trusted Publishing.
+
+Do not separately push the release tag and then publish a release with workflows
+configured for both events. That can start duplicate publishing jobs for the same
+immutable PyPI version.
 
 Alternative path:
 

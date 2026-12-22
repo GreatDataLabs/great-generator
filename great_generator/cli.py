@@ -12,6 +12,7 @@ from great_generator.api import (
     get_domain_schema,
     list_domains,
 )
+from great_generator.multimodel import export_multimodel, generate_multimodel
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -53,6 +54,26 @@ def _build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("recipe")
     run_parser.set_defaults(func=_run_recipe)
 
+    multimodel_parser = subparsers.add_parser(
+        "multimodel",
+        help="Generate consistent local artifacts from a multi-model JSON or YAML contract.",
+    )
+    multimodel_parser.add_argument("contract")
+    multimodel_parser.add_argument(
+        "--rows",
+        default="100",
+        help="Row count for every entity or JSON mapping such as '{\"Customer\": 100}'.",
+    )
+    multimodel_parser.add_argument(
+        "--targets",
+        default="relational",
+        help="Comma-separated targets: relational,mongodb,cassandra,neo4j,rdf.",
+    )
+    multimodel_parser.add_argument("--seed", type=int)
+    multimodel_parser.add_argument("--out", required=True)
+    multimodel_parser.add_argument("--overwrite", action="store_true")
+    multimodel_parser.set_defaults(func=_generate_multimodel)
+
     return parser
 
 
@@ -90,6 +111,30 @@ def _generate(args: argparse.Namespace) -> int:
 def _run_recipe(args: argparse.Namespace) -> int:
     data = generate_from_recipe(args.recipe)
     print(f"generated {len(data)} tables from {args.recipe}")
+    return 0
+
+
+def _generate_multimodel(args: argparse.Namespace) -> int:
+    rows: int | dict[str, int]
+    try:
+        rows = int(args.rows)
+    except ValueError:
+        parsed = json.loads(args.rows)
+        if not isinstance(parsed, dict):
+            raise ValueError("--rows must be an integer or a JSON object.") from None
+        rows = {str(name): int(count) for name, count in parsed.items()}
+    targets = [item.strip() for item in args.targets.split(",") if item.strip()]
+    result = generate_multimodel(
+        args.contract,
+        rows=rows,
+        targets=targets,
+        seed=args.seed,
+    )
+    paths = export_multimodel(result, args.out, overwrite=args.overwrite)
+    print(
+        f"generated {result.contract.name} with {len(result.canonical)} entities "
+        f"and {len(paths)} artifacts at {args.out}"
+    )
     return 0
 
 

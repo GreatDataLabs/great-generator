@@ -1,0 +1,19 @@
+@prefix ex: <https://example.org/retail#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:CustomerShape a sh:NodeShape ;
+  sh:targetClass ex:Customer ;
+  sh:property [
+    sh:path ex:customerName ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string
+  ] .
+
+ex:OrderShape a sh:NodeShape ;
+  sh:targetClass ex:Order ;
+  sh:property [
+    sh:path ex:orderAmount ;
+    sh:minCount 1 ;
+    sh:datatype xsd:decimal
+  ] .

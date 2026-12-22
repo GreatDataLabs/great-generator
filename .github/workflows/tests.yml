@@ -9,7 +9,9 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Python 3.9 is not provisioned for the Ubuntu 26.04 runner currently
+    # selected by ubuntu-latest. Pin the LTS image while 3.9 remains supported.
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
@@ -32,7 +34,7 @@ jobs:
         run: pytest
 
   spark-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python-version: ["3.10", "3.12"]
@@ -53,7 +55,7 @@ jobs:
         run: pytest tests/test_spark_optional.py tests/test_spark_domains.py tests/test_agent_skills_spark.py
 
   package:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs:
       - test
       - spark-test

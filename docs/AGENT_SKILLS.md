@@ -37,9 +37,9 @@ cloud provisioning, full migrations and production replay are outside this pack.
 
 1. Install a compatible Great Generator version in the execution environment.
    Check `great_generator.__version__` and signatures. The audited baseline is
-   **0.1.8 plus unreleased main**, not a new package release. Core APIs used by these
-   examples exist on that baseline; newer helpers mentioned as optional must be
-   checked before use. Pin the package and the skills revision together.
+   **0.2.0**. Core APIs used by these examples exist in that release; newer helpers
+   mentioned as optional must still be checked before use. Pin the package and the
+   skills revision together.
 2. Download/clone this repository at a reviewed revision. Select whole folders
    from `skills/`. Keep scripts, examples and references with `SKILL.md`.
 3. Copy/register those folders in a location supported by your client. Do not copy

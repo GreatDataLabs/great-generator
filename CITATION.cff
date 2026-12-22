@@ -8,7 +8,7 @@ authors:
     email: "ravikiran.pagidi@gmail.com"
 repository-code: "https://github.com/GreatDataLabs/great-generator"
 url: "https://greatdatalabs.github.io/great-generator/"
-abstract: "Schema-first synthetic data generation for SQL contracts, JSON Schema, dbt metadata, data dictionaries, relational data, Pandas, and Spark workflows."
+abstract: "Schema-first, contract-driven synthetic data generation for SQL contracts, relational data, Pandas, Spark, NoSQL, graphs, and multi-model workflows."
 keywords:
   - synthetic-data
   - data-engineering
@@ -18,5 +18,5 @@ keywords:
   - test-data
   - relational-data
 license: MIT
-version: "0.1.8"
-date-released: "2026-09-16"
+version: "0.2.0"
+date-released: "2026-12-22"

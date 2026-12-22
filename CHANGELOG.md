@@ -8,7 +8,8 @@ This project follows semantic versioning once public releases begin.
 
 | Version | Date | Release focus | Main changes |
 |---|---:|---|---|
-| Unreleased | TBD | Contract-driven SQL test datasets, Unity Catalog generation, workflow skills, and ecosystem integrations | SQL workload contracts, deterministic predicate/join/boundary witnesses, explicit coverage reports, separate negative datasets, optional Unity Catalog metadata ingestion, workflow skills, platform notebooks, cloud exports, Hugging Face helpers, and benchmark harnesses |
+| Unreleased | TBD | Next development cycle | No unreleased changes yet |
+| 0.2.0 | 2026-12-22 | Contract-driven and multi-model synthetic data | SQL workload contracts, Unity Catalog metadata generation, workflow skills, platform examples, cloud exports, Hugging Face interoperability, MongoDB and Cassandra generation, ontology and property-graph generation, cross-model consistency, and experimental secure remote MCP |
 | 0.1.8 | 2026-09-16 | Schema ingestion, optional MCP server, org documentation, and architecture | JSON Schema ingestion, dbt metadata ingestion, CSV/YAML/JSON data dictionary ingestion, query-aware examples, optional `great-generator[mcp]` extra, local-file MCP tools, safety controls, tests, sitemap, robots.txt, SEO metadata, GreatDataLabs documentation links, and architecture diagram |
 | 0.1.7 | 2026-08-15 | SQL DDL contracts and query-aware generation | Canonical contracts, `parse_ddl(...)`, stable contract hashing, structured parser diagnostics, documented ANSI/Spark/Databricks `CREATE TABLE` subset, optional query-aware generation, a runnable retail star-schema example, generation manifests, determinism docs, benchmark methodology, and citation metadata |
 | 0.1.6 | 2026-07-11 | AI advisor planning layer | Optional design-time advisors, editable plans and tags, advisor cache, manifest metadata, and deterministic `plan=` support for schema generation |
@@ -21,8 +22,37 @@ This project follows semantic versioning once public releases begin.
 
 ## Unreleased
 
+No unreleased changes yet.
+
+## 0.2.0 - 2026-12-22
+
+Contract-driven and multi-model synthetic data release. This release adds substantial
+new public APIs while preserving existing schema, relational, domain, Pandas, and Spark
+generation behavior.
+
 ### Added
 
+- Added a canonical multi-model entity contract, deterministic identity registry,
+  target projections, manifests, and cross-model consistency reports.
+- Added MongoDB `$jsonSchema` document generation with nested objects and arrays,
+  common BSON types, explicit references, validation, JSONL/Extended JSON export,
+  controlled anomalies, and opt-in insert-only sandbox writes.
+- Added a documented Cassandra CQL parser subset with composite partition keys,
+  clustering columns/order, static columns, partition profiles, validation, and
+  parameterized insert templates.
+- Added optional RDF/OWL generation, SHACL validation, synthetic ontology
+  structures, and stable IRI projection through the `ontology` extra.
+- Added local property-graph generation, validation and CSV/JSON exports for
+  Neo4j-compatible node and relationship artifacts.
+- Added a shared local/remote MCP tool registry and a security-gated Streamable
+  HTTP resource-server path with external OAuth/JWKS verification and per-tool scopes.
+- Added bounded MCP tools for MongoDB document artifacts, Cassandra row artifacts,
+  property graphs, and shared-contract multi-model bundles; no database write
+  operation is exposed through MCP.
+- Added local multi-model artifact export and the `great-generator multimodel`
+  CLI command.
+- Added multi-model documentation, runnable example notebooks, deployment assets,
+  security guidance, gap analysis, and benchmark methodology.
 - Added an optional contract-to-test compiler that converts supported SQL `SELECT` workloads and normalized schema contracts into deterministic Pandas test datasets.
 - Added SQL AST workload contracts for aliases, qualified columns, inner and left equality joins, comparisons, `IN`, `NOT IN`, `BETWEEN`, NULL predicates, basic grouping, aggregates, and date literals, with structured diagnostics for unsupported constructs.
 - Added deterministic TRUE, FALSE, UNKNOWN, boundary, and join-success witness scenarios for the documented Phase 1 SQL subset.
@@ -53,10 +83,17 @@ This project follows semantic versioning once public releases begin.
 
 ### Changed
 
+- Kept stdio as the default MCP transport while adding explicit transport selection.
+- Shortened advisor cache filenames while retaining and validating full cache keys,
+  avoiding deep Windows path failures without changing cache semantics.
 - Expanded the package description and documentation around optional contract-driven pipeline testing while preserving all existing generation defaults and public APIs.
 
 ### Deferred
 
+- DynamoDB, Cosmos DB, OpenSearch and Redis adapters remain planned until each can
+  ship with complete validation and tests rather than placeholder APIs.
+- Public multi-tenant remote MCP remains gated on durable jobs, tenant-aware artifact
+  storage, quotas, a real identity-provider integration test and protocol conformance.
 - Spark-native workload witness materialization, generic cyclic and composite relational generation, unified temporal validation, broad mutation suites, and complete SQL or query-oracle support remain planned phases rather than current claims.
 
 

@@ -1,0 +1,34 @@
+name: retail
+namespace: https://example.org/retail/
+entities:
+  Customer:
+    id_attribute: customer_id
+    id_prefix: C
+    attributes:
+      customer_id: string
+      customer_name:
+        type: string
+        semantic_type: customer_name
+      status:
+        type: string
+        enum: [ACTIVE, INACTIVE]
+  Product:
+    id_attribute: product_id
+    id_prefix: P
+    attributes:
+      product_id: string
+      product_name: string
+      price: double
+  Order:
+    id_attribute: order_id
+    id_prefix: O
+    attributes:
+      order_id: string
+      customer_id: string
+      amount: double
+relationships:
+  - name: PLACED
+    source_entity: Order
+    target_entity: Customer
+    source_attribute: customer_id
+    target_attribute: customer_id
