@@ -52,7 +52,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev,spark]"
       - name: Run Spark tests
-        run: pytest tests/test_spark_optional.py tests/test_spark_domains.py tests/test_agent_skills_spark.py
+        run: pytest tests/test_spark_optional.py tests/test_spark_domains.py tests/test_agent_skills_spark.py tests/test_nested_generation.py
 
   package:
     runs-on: ubuntu-24.04
