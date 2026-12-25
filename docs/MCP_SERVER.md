@@ -15,6 +15,10 @@ The MCP server exposes a small tool set for assistant-driven data generation wor
 - generate related tables with local output files
 - validate query-aware coverage for generated local datasets
 - export supported local generated datasets to CSV, JSONL, or Parquet
+- generate MongoDB-compatible document artifacts without connecting to MongoDB
+- generate Cassandra-compatible rows from supported CQL without connecting to Cassandra
+- generate Neo4j-compatible property-graph files without executing Cypher
+- generate consistent multi-model artifact bundles from a shared contract
 
 It is useful when an assistant or developer tool needs to prepare a local test dataset and hand back paths, row counts, previews, and manifest details.
 
@@ -81,7 +85,11 @@ Alternative module form:
 python -m great_generator.mcp.server
 ```
 
-Stdio is the only transport for v1. HTTP, SSE, WebSocket, database, cloud, and remote transports are intentionally not included.
+Stdio remains the default and recommended local transport. The unreleased
+`mcp-remote` extra adds an explicitly configured Streamable HTTP resource-server
+path for Python 3.11+. It is fail-closed: public configuration requires an external
+OAuth issuer, audience, JWKS URL and HTTPS public resource URL. See
+[REMOTE_MCP.md](REMOTE_MCP.md).
 
 ## 6. Claude Desktop configuration
 
@@ -144,6 +152,21 @@ MCP client
 ```
 
 The wrapper handles path checks, row limits, overwrite protection, serialization, local output files, and small previews. The existing generation functions still perform the generation work.
+
+## Multi-model tools
+
+The same local and remote registry includes these bounded, artifact-only tools:
+
+| Tool | Output | Database connection |
+|---|---|---|
+| `generate_mongodb_documents` | JSON Lines | Never |
+| `generate_cassandra_data` | CSV | Never |
+| `generate_property_graph` | Node and relationship CSV files | Never |
+| `generate_multimodel_dataset` | Canonical and target-specific files plus manifest | Never |
+
+All paths must remain under `GREAT_GENERATOR_MCP_ALLOWED_ROOT`; row limits and
+non-overwrite defaults apply. Direct database writers are intentionally not
+registered as MCP tools.
 
 ## 9. Ecosystem diagram
 
@@ -400,7 +423,7 @@ Lower the requested row count, pass `allow_large=True` for requests above the so
 ## 18. Limitations
 
 - MCP support is optional and local-first.
-- v1 uses stdio transport only.
+- local MCP uses stdio by default; the optional remote path uses modern Streamable HTTP.
 - v1 writes local files only.
 - v1 does not expose advisor tools.
 - v1 does not connect to databases, cloud storage, or production systems.
@@ -416,3 +439,4 @@ Potential future improvements:
 - additional schema input adapters once they are implemented in the core package
 - optional quality-tool report export
 - more example MCP prompts for lakehouse, CDC, relational, and data-quality workflows
+- durable tenant-aware artifacts, quotas and external workers before public multi-tenant remote MCP

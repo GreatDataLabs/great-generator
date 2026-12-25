@@ -13,6 +13,10 @@ def test_server_imports_without_mcp_sdk_installed():
         "generate_relational",
         "validate_query_coverage",
         "export_dataset",
+        "generate_mongodb_documents",
+        "generate_cassandra_data",
+        "generate_property_graph",
+        "generate_multimodel_dataset",
     ]
 
 
@@ -24,6 +28,10 @@ def test_tool_descriptions_are_present():
     assert descriptions["generate_relational"]
     assert descriptions["validate_query_coverage"]
     assert descriptions["export_dataset"]
+    assert descriptions["generate_mongodb_documents"]
+    assert descriptions["generate_cassandra_data"]
+    assert descriptions["generate_property_graph"]
+    assert descriptions["generate_multimodel_dataset"]
 
 
 def test_create_server_when_mcp_sdk_is_available():

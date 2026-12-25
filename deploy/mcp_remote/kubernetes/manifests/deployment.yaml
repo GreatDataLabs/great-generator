@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: great-generator-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: great-generator-mcp
+  template:
+    metadata:
+      labels:
+        app: great-generator-mcp
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: mcp
+          image: replace-with-your-registry/great-generator-mcp:unreleased
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: great-generator-mcp-config
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: artifacts
+              mountPath: /artifacts
+      volumes:
+        - name: artifacts
+          emptyDir:
+            sizeLimit: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: great-generator-mcp
+spec:
+  selector:
+    app: great-generator-mcp
+  ports:
+    - port: 80
+      targetPort: 8000

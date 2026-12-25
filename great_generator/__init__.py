@@ -41,6 +41,17 @@ from .integrations.databricks import (
     generate_uc_ingestion_code,
     inspect_unity_catalog_table,
 )
+from .multimodel import (
+    AttributeSpec,
+    EntitySpec,
+    IdentityRegistry,
+    MultiModelContract,
+    MultiModelResult,
+    RelationshipSpec,
+    export_multimodel,
+    generate_multimodel,
+    load_multimodel_contract,
+)
 from .testing import (
     ContractTestResult,
     CoverageScenario,
@@ -59,9 +70,16 @@ __all__ = [
     "QueryDiagnostic",
     "UnsatisfiableScenarioError",
     "WorkloadContract",
+    "AttributeSpec",
+    "EntitySpec",
+    "IdentityRegistry",
+    "MultiModelContract",
+    "MultiModelResult",
+    "RelationshipSpec",
     "compile_test_dataset",
     "export_data",
     "export_dataset",
+    "export_multimodel",
     "explain_generation_plan",
     "generate_cdc",
     "generate_domain",
@@ -77,9 +95,11 @@ __all__ = [
     "generate_history",
     "generate_nested",
     "generate_relational",
+    "generate_multimodel",
     "get_domain_schema",
     "infer_generation_plan",
     "list_domains",
+    "load_multimodel_contract",
     "load_data_dictionary",
     "parse_ddl",
     "parse_sql_workload",
@@ -100,4 +120,4 @@ __all__ = [
     "inspect_unity_catalog_table",
 ]
 
-__version__ = "0.1.8"
+__version__ = "0.2.0"

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Great Generator | Schema-first synthetic data for data engineering and AI-ready testing</title>
   <meta name="description" content="Great Generator creates synthetic non-production datasets from schemas, SQL DDL, JSON Schema, dbt metadata, data dictionaries, Unity Catalog metadata, relationships, and generation plans for QA, ETL testing, Spark, lakehouse demos, CDC, and anomalies." />
-  <meta name="keywords" content="synthetic data, schema generation, JSON Schema, dbt, data dictionary, SQL DDL, Unity Catalog synthetic data, pandas, pyspark, spark, databricks, delta lake, CDC, anomaly injection, data quality, lakehouse, query-aware generation, MCP server, Hugging Face Datasets, Transformers advisor, test data" />
+  <meta name="keywords" content="synthetic data, schema generation, multi-model synthetic data, MongoDB synthetic data, Cassandra test data, ontology generation, RDF test data, property graph generation, JSON Schema, dbt, data dictionary, SQL DDL, Unity Catalog synthetic data, pandas, pyspark, spark, databricks, delta lake, CDC, anomaly injection, data quality, lakehouse, query-aware generation, MCP server, Streamable HTTP MCP, test data" />
   <meta property="og:title" content="Great Generator | Schema-first synthetic data generator" />
   <meta property="og:description" content="Generate synthetic datasets from schemas, SQL DDL, JSON Schema, dbt metadata, data dictionaries, relationships, and generation plans for data engineering, QA, Spark, lakehouse, CDC, anomalies, and AI-ready testing." />
   <meta property="og:type" content="website" />
@@ -51,7 +51,7 @@
         "description": "Python package for synthetic non-production datasets from schemas, SQL DDL, JSON Schema, dbt metadata, data dictionaries, relationships, and generation plans.",
         "downloadUrl": "https://pypi.org/project/great-generator/",
         "image": "https://greatdatalabs.github.io/great-generator/assets/great-generator-logo.png",
-        "softwareVersion": "0.1.8",
+        "softwareVersion": "0.2.0",
         "author": {
           "@type": "Person",
           "name": "Ravi Kiran Pagidi"
@@ -170,6 +170,22 @@ df = generate_from_schema(contract, rows=1000, seed=42)</code></pre>
       </figure>
     </section>
 
+    <section class="section" id="multimodel">
+      <div class="section-heading">
+        <p class="eyebrow">Available in 0.2.0</p>
+        <h2>One synthetic entity system, projected into multiple data models.</h2>
+        <p>Generate canonical entities once and preserve their logical identities across relational tables, MongoDB documents, Cassandra-style rows, Neo4j-compatible property graphs, and optional RDF graphs. Target adapters reshape data without regenerating shared values.</p>
+      </div>
+      <div class="card-grid five">
+        <article><span class="card-kicker">Documents</span><h3>MongoDB</h3><p>Generate nested objects and arrays from a documented <code>$jsonSchema</code> subset, validate them, and export JSONL or Extended JSON.</p></article>
+        <article><span class="card-kicker">Wide column</span><h3>Cassandra</h3><p>Parse documented CQL and create composite partition keys, clustering values, static columns, hot partitions, and validation reports.</p></article>
+        <article><span class="card-kicker">Semantic web</span><h3>RDF and ontology</h3><p>Generate RDF instances from explicit OWL declarations, validate supplied SHACL shapes, or create synthetic ontology structures.</p></article>
+        <article><span class="card-kicker">Property graph</span><h3>Neo4j artifacts</h3><p>Create labeled nodes and directed relationships with validation and local CSV/JSON exports—without unrestricted Cypher execution.</p></article>
+        <article><span class="card-kicker">Consistency</span><h3>Identity registry</h3><p>Trace the same logical customer, order, or product through every requested projection and verify declared invariants.</p></article>
+      </div>
+      <p class="note">DynamoDB, Cosmos DB, OpenSearch, Redis, durable remote jobs, and public multi-tenant MCP remain planned. See the <a href="https://github.com/GreatDataLabs/great-generator/blob/main/docs/MULTIMODEL_GAP_ANALYSIS.md">implementation gap analysis</a>.</p>
+    </section>
+
     <section class="section" id="quickstart">
       <div class="section-heading">
         <p class="eyebrow">Install</p>
@@ -187,9 +203,14 @@ pip install "great-generator[ai]"
 pip install "great-generator[anthropic]"
 pip install "great-generator[ollama]"
 pip install "great-generator[mcp]"
+pip install "great-generator[mcp-remote]"
+pip install "great-generator[mongodb]"
+pip install "great-generator[cassandra]"
+pip install "great-generator[ontology]"
 pip install "great-generator[cloud]"
 pip install "great-generator[hf]"
 pip install "great-generator[transformers]"</code></pre>
+        <p class="note">Property-graph generation and Neo4j-compatible artifacts are available in the base package. A database driver is only needed when your own application loads those artifacts.</p>
         <pre><code>import great_generator
 
 from great_generator import generate_from_schema
@@ -597,13 +618,15 @@ benchmarks/results_template/benchmark_results_template.csv</code></pre>
       <div>
         <p class="eyebrow">Optional MCP server</p>
         <h2>Let assistants generate local synthetic datasets without returning large data in chat.</h2>
-        <p>Install `great-generator[mcp]` to expose selected Great Generator tools over local stdio MCP. The server wraps existing public APIs, writes generated datasets to local files, and returns summaries, previews, file paths, warnings, and manifest information.</p>
+        <p>Install <code>great-generator[mcp]</code> to expose selected Great Generator tools over local stdio MCP. The experimental <code>mcp-remote</code> extra adds a fail-closed Streamable HTTP resource-server path for Python 3.11+ with external OAuth/JWKS verification and tool scopes.</p>
         <p class="note">The MCP server does not introduce a new generation engine, does not call external APIs by default, does not send data to production systems, and does not overwrite files unless `overwrite=True`.</p>
       </div>
       <div class="code-stack">
         <pre><code>pip install "great-generator[mcp]"
 
 great-generator-mcp</code></pre>
+        <pre><code># Secure remote mode requires external OAuth configuration.
+great-generator-mcp --transport streamable-http</code></pre>
         <pre><code>{
   "mcpServers": {
     "great-generator": {
@@ -675,6 +698,7 @@ great-generator-mcp</code></pre>
         <table>
           <thead><tr><th>Version</th><th>Focus</th><th>Highlights</th></tr></thead>
           <tbody>
+            <tr><td>0.2.0</td><td>Contract-driven and multi-model synthetic data</td><td>SQL workload contracts, Unity Catalog generation, workflow skills, platform examples, cloud exports, Hugging Face helpers, MongoDB, Cassandra, RDF/ontology, property graphs, cross-model consistency, and experimental secure remote MCP.</td></tr>
             <tr><td>0.1.8</td><td>Schema ingestion, optional MCP, SEO, org links, and architecture</td><td>JSON Schema, dbt metadata, CSV/YAML/JSON data dictionaries, query-aware examples, `great-generator[mcp]`, local-file tools, safety controls, tests, sitemap, robots.txt, SEO metadata, GreatDataLabs links, and architecture diagram.</td></tr>
             <tr><td>0.1.7</td><td>SQL DDL ingestion and query-aware generation</td><td>`parse_ddl(...)`, canonical contracts, parser diagnostics, documented ANSI/Spark/Databricks subset, required values, partitions, selectivity, and join coverage.</td></tr>
             <tr><td>0.1.6</td><td>AI advisor planning layer</td><td>Advisors, `GenerationPlan`, `ColumnTags`, cached advisor calls, manifest metadata, and `plan=` support.</td></tr>

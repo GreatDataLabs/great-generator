@@ -1,0 +1,9 @@
+@prefix ex: <https://example.org/retail#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+ex:Customer a owl:Class .
+ex:Order a owl:Class .
+ex:customerName a owl:DatatypeProperty ; rdfs:domain ex:Customer ; rdfs:range xsd:string .
+ex:orderAmount a owl:DatatypeProperty ; rdfs:domain ex:Order ; rdfs:range xsd:decimal .
+ex:placed a owl:ObjectProperty ; rdfs:domain ex:Customer ; rdfs:range ex:Order .

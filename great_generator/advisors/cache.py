@@ -36,7 +36,13 @@ def get(
     path = _entry_path(key, cache_path, advisor) if advisor else _find_entry_path(key, cache_path)
     if path is None or not path.exists():
         return None
-    return json.loads(path.read_text(encoding="utf-8"))
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    # Filenames use a bounded digest prefix so cache writes also work in deeply
+    # nested Windows workspaces. The full digest remains in the payload and is
+    # checked to make the shortened path collision-safe.
+    if payload.get("cache_key") != key:
+        return None
+    return payload
 
 
 def put(
@@ -67,12 +73,12 @@ def clear(advisor: str | None = None, cache_path: str | Path = DEFAULT_CACHE_PAT
 
 def _entry_path(key: str, cache_path: str | Path, advisor: str) -> Path:
     short = _advisor_short_name(advisor)
-    return Path(cache_path) / short / key[:2] / (key + ".json")
+    return Path(cache_path) / short / key[:2] / (key[:40] + ".json")
 
 
 def _find_entry_path(key: str, cache_path: str | Path) -> Path | None:
     root = Path(cache_path)
-    matches = list(root.glob("*/" + key[:2] + "/" + key + ".json"))
+    matches = list(root.glob("*/" + key[:2] + "/" + key[:40] + ".json"))
     return matches[0] if matches else None
 
 

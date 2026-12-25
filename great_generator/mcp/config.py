@@ -31,7 +31,7 @@ def load_config(
 ) -> MCPConfig:
     """Load MCP configuration from environment variables."""
 
-    values = env or os.environ
+    values = env if env is not None else os.environ
     base_cwd = Path(cwd).expanduser() if cwd is not None else Path.cwd()
     allowed_root_raw = values.get("GREAT_GENERATOR_MCP_ALLOWED_ROOT")
     allowed_root = Path(allowed_root_raw).expanduser() if allowed_root_raw else base_cwd
