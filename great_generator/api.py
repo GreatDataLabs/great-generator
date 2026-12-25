@@ -262,6 +262,10 @@ def generate_nested(
 
     The structure of the `nested_spec` dictionary encodes parent-child relationships.
     If a child node omits the 'fk' key, it is auto-inferred as '{parent_table}_id'.
+    Primary keys must use an integer type (for example int, integer, smallint, or
+    bigint); string, UUID, decimal, boolean, and other non-integer key types are
+    rejected because the Pandas and Spark relational generators currently emit
+    integer key sequences.
     """
     tables, relationships = flatten_nested_spec(nested_spec)
     return generate_relational(

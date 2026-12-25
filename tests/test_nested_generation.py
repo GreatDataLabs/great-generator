@@ -288,10 +288,7 @@ def test_nested_inline_reference_to_later_table():
 
 
 @pytest.mark.parametrize("dtype", ["string", "uuid", "varchar(24)", "decimal(12, 2)"])
-def test_nested_auto_fk_inherits_parent_type(dtype):
-    from great_generator.schemas.nested import flatten_nested_spec
-    from great_generator.schemas.relational import relational_schema_from_specs
-
+def test_nested_rejects_unsupported_primary_key_types(dtype):
     spec = {
         "faculty": {
             "schema": f"faculty_key {dtype} primary key",
@@ -299,17 +296,187 @@ def test_nested_auto_fk_inherits_parent_type(dtype):
             "children": {"subject": {"schema": "subject_id int primary key", "rows": 20}},
         }
     }
+
+    with pytest.raises(ValueError, match="integer primary keys only.*faculty_key"):
+        generate_nested(spec, seed=7)
+
+
+@pytest.mark.parametrize(
+    ("declared_target", "expected_parent", "message"),
+    [
+        ("campus.campus_id", "faculty.faculty_id", "campus.campus_id"),
+        ("faculty.alt_id", "faculty.faculty_id", "faculty.alt_id"),
+    ],
+)
+def test_nested_rejects_conflicting_inline_foreign_key_targets(
+    declared_target, expected_parent, message
+):
+    campus = {"campus": {"schema": "campus_id int primary key", "rows": 5}}
+    faculty = {
+        "faculty": {
+            "schema": "faculty_id int primary key, alt_id int",
+            "rows": 1,
+            "children": {
+                "subject": {
+                    "schema": (
+                        "subject_id int primary key, "
+                        f"faculty_id int REFERENCES {declared_target}"
+                    ),
+                    "rows": 20,
+                }
+            },
+        }
+    }
+    spec = {**campus, **faculty}
+
+    with pytest.raises(ValueError) as exc_info:
+        generate_nested(spec, seed=7)
+
+    error = str(exc_info.value)
+    assert "subject.faculty_id" in error
+    assert message in error
+    assert expected_parent in error
+
+
+def test_nested_matching_inline_reference_is_not_duplicated():
+    from great_generator.schemas.nested import flatten_nested_spec
+
+    spec = {
+        "faculty": {
+            "schema": "faculty_id int primary key",
+            "rows": 5,
+            "children": {
+                "subject": {
+                    "schema": (
+                        "subject_id int primary key, "
+                        "faculty_id int REFERENCES faculty.faculty_id"
+                    ),
+                    "rows": 20,
+                }
+            },
+        }
+    }
+
     tables, relationships = flatten_nested_spec(spec)
-    schema, _ = relational_schema_from_specs(tables, relationships=relationships)
-    fk = next(c for c in schema.tables["subject"].columns if c.name == "faculty_id")
-    assert fk.dtype == dtype
+    assert not any("subject.faculty_id" in relationship for relationship in relationships)
+
     data = generate_nested(spec, seed=7)
-    assert set(data["subject"]["faculty_id"]).issubset(data["faculty"]["faculty_key"])
+    assert len(data["faculty"]) == 5
+    assert len(data["subject"]) == 20
+    assert data["faculty"]["faculty_id"].is_unique
+    assert data["faculty"]["faculty_id"].notna().all()
+    assert set(data["subject"]["faculty_id"]).issubset(set(data["faculty"]["faculty_id"]))
+
+
+def test_nested_unrelated_inline_foreign_key_is_preserved():
+    spec = {
+        "campus": {"schema": "campus_id int primary key", "rows": 5},
+        "faculty": {
+            "schema": ("faculty_id int primary key, " "campus_id int REFERENCES campus.campus_id"),
+            "rows": 3,
+            "children": {
+                "subject": {
+                    "schema": "subject_id int primary key",
+                    "rows": 20,
+                }
+            },
+        },
+    }
+
+    data = generate_nested(spec, seed=7)
+    assert set(data["faculty"]["campus_id"]).issubset(set(data["campus"]["campus_id"]))
+    assert set(data["subject"]["faculty_id"]).issubset(set(data["faculty"]["faculty_id"]))
+
+
+def test_nested_integer_primary_keys_preserve_generated_types_and_integrity():
+    spec = {
+        "faculty": {
+            "schema": "faculty_key bigint primary key",
+            "rows": 5,
+            "children": {"subject": {"schema": "subject_id int primary key", "rows": 20}},
+        }
+    }
+
+    data = generate_nested(spec, seed=7)
+    parent_keys = data["faculty"]["faculty_key"]
+    child_keys = data["subject"]["faculty_id"]
+
+    assert len(parent_keys) == 5
+    assert len(child_keys) == 20
+    assert parent_keys.is_unique
+    assert parent_keys.notna().all()
+    assert str(parent_keys.dtype) == "int64"
+    assert str(child_keys.dtype) == "int64"
+    assert set(child_keys).issubset(set(parent_keys))
+
+
+def test_nested_rejects_boolean_primary_keys():
+    spec = {
+        "faculty": {
+            "schema": "faculty_id boolean primary key",
+            "rows": 5,
+            "children": {"subject": {"schema": "subject_id int primary key"}},
+        }
+    }
+
+    with pytest.raises(ValueError, match="integer primary keys only"):
+        generate_nested(spec, seed=7)
+
+
+def test_nested_spark_integer_keys_preserve_schema_and_integrity():
+    pytest.importorskip("pyspark")
+    from pyspark.sql import SparkSession
+    from pyspark.sql.types import LongType
+
+    spark = (
+        SparkSession.builder.master("local[1]")
+        .appName("great-generator-nested-test")
+        .config("spark.ui.enabled", "false")
+        .config("spark.driver.host", "127.0.0.1")
+        .getOrCreate()
+    )
+    spark.sparkContext.setLogLevel("ERROR")
+    try:
+        spec = {
+            "faculty": {
+                "schema": "faculty_key bigint primary key",
+                "rows": 5,
+                "children": {"subject": {"schema": "subject_id int primary key", "rows": 20}},
+            }
+        }
+        data = generate_nested(spec, engine="spark", spark=spark, seed=7)
+        faculty = data["faculty"]
+        subject = data["subject"]
+
+        assert faculty.count() == 5
+        assert subject.count() == 20
+        assert isinstance(faculty.schema["faculty_key"].dataType, LongType)
+        assert isinstance(subject.schema["faculty_id"].dataType, LongType)
+        parent_keys = {row[0] for row in faculty.select("faculty_key").collect()}
+        child_keys = {row[0] for row in subject.select("faculty_id").collect()}
+        assert child_keys.issubset(parent_keys)
+        assert faculty.select("faculty_key").distinct().count() == 5
+        assert faculty.filter("faculty_key IS NULL").count() == 0
+    finally:
+        spark.stop()
+
+
+def test_nested_spark_rejects_unsupported_primary_key_before_session_creation():
+    spec = {
+        "faculty": {
+            "schema": "faculty_key uuid primary key",
+            "rows": 5,
+            "children": {"subject": {"schema": "subject_id int primary key"}},
+        }
+    }
+
+    with pytest.raises(ValueError, match="integer primary keys only"):
+        generate_nested(spec, engine="spark", seed=7)
 
 
 @pytest.mark.parametrize(
     ("parent_type", "child_type"),
-    [("integer", "int"), ("int", "INTEGER"), ("bigint", "long"), ("boolean", "bool")],
+    [("integer", "int"), ("int", "INTEGER"), ("bigint", "long")],
 )
 def test_nested_fk_accepts_type_aliases(parent_type, child_type):
     spec = {

@@ -15,7 +15,8 @@ def flatten_nested_spec(nested_spec: Mapping[str, Any]) -> tuple[dict[str, Any],
 
     A child table may set ``fk`` to choose its foreign-key column. The default FK
     name is ``{parent_table}_id``. Parent primary keys are resolved from their
-    schema, including non-conventional names.
+    schema, including non-conventional names. Nested generation currently supports
+    integer primary keys only; other key types are rejected before generation.
     """
     if not isinstance(nested_spec, Mapping):
         raise ValueError("nested_spec must be a mapping of table names to table specifications.")
@@ -45,6 +46,24 @@ def flatten_nested_spec(nested_spec: Mapping[str, Any]) -> tuple[dict[str, Any],
             # Parse metadata without validating references against an incomplete table map.
             # generate_relational validates the references after all tables are flattened.
             parsed_table, _, _ = _parse_table_spec(table_name, table_spec)
+            primary_column = next(
+                (
+                    column
+                    for column in parsed_table.columns
+                    if column.name == parsed_table.primary_key
+                ),
+                None,
+            )
+            if primary_column is not None and dtype_kind(primary_column.dtype) not in {
+                "int",
+                "long",
+            }:
+                raise ValueError(
+                    "Nested generation currently supports integer primary keys only; "
+                    f"table '{table_name}' declares primary key '{primary_column.name}' "
+                    f"with unsupported type '{primary_column.dtype}'. Use an integer type "
+                    "such as int, integer, smallint, or bigint."
+                )
 
             if parent is not None:
                 parent_name, parent_column = parent
@@ -82,9 +101,25 @@ def flatten_nested_spec(nested_spec: Mapping[str, Any]) -> tuple[dict[str, Any],
                             f"has type '{parent_column.dtype}'."
                         )
 
-                # Store the relationship in the parent->child format expected by
-                # generate_relational, preserving the actual parent PK name.
-                relationships.append(f"{table_name}.{fk_col} -> {parent_name}.{parent_pk}")
+                expected_target = (parent_name, parent_pk)
+                declared_references = [
+                    foreign_key
+                    for foreign_key in parsed_table.foreign_keys
+                    if foreign_key.column == fk_col
+                ]
+                for foreign_key in declared_references:
+                    declared_target = (foreign_key.parent_table, foreign_key.parent_column)
+                    if declared_target != expected_target:
+                        raise ValueError(
+                            f"Foreign key column '{table_name}.{fk_col}' declares target "
+                            f"'{foreign_key.parent_table}.{foreign_key.parent_column}', but "
+                            f"the nested parent expects '{parent_name}.{parent_pk}'."
+                        )
+
+                # An agreeing inline REFERENCES clause already carries the
+                # relationship. Only infer metadata when the column has no target.
+                if not declared_references:
+                    relationships.append(f"{table_name}.{fk_col} -> {parent_name}.{parent_pk}")
 
             tables[table_name] = table_spec
             if not isinstance(children, Mapping):
@@ -92,14 +127,6 @@ def flatten_nested_spec(nested_spec: Mapping[str, Any]) -> tuple[dict[str, Any],
                     "'children' must be a mapping of table names to table specifications."
                 )
             if children:
-                primary_column = next(
-                    (
-                        column
-                        for column in parsed_table.columns
-                        if column.name == parsed_table.primary_key
-                    ),
-                    None,
-                )
                 if primary_column is None:
                     raise ValueError(f"Parent table '{table_name}' must define a primary key.")
                 walk(children, (table_name, primary_column))

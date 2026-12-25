@@ -661,3 +661,20 @@ from great_generator.ontology import generate_from_ontology, generate_synthetic_
 
 Ontology APIs require `great-generator[ontology]`. They implement an explicit
 RDF/OWL/SHACL subset and do not claim complete OWL reasoning.
+
+### Nested relational primary-key support
+
+`generate_nested()` currently supports integer primary keys only (`int`, `integer`,
+`smallint`, `bigint`, and equivalent integer aliases). Both the Pandas and Spark
+schema-driven relational engines generate integer key sequences and sample child
+foreign keys from those parent values.
+
+String, `varchar`, UUID, decimal/numeric, boolean, and other non-integer primary-key
+declarations are rejected with a `ValueError` before generation. They are not
+coerced to integers or silently emitted with a different type. Use integer primary
+keys until end-to-end typed key generation is implemented.
+
+An inline child `REFERENCES` clause must target the exact parent table and primary-key
+column implied by its nested position. A matching inline reference is accepted as-is;
+a conflicting target is rejected before relational generation. Unrelated inline
+foreign keys on other columns remain supported.
