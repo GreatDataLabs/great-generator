@@ -9,6 +9,20 @@ from great_generator.schemas.models import ColumnSpec
 from great_generator.schemas.relational import _parse_table_spec
 from great_generator.schemas.semantic import dtype_kind
 
+_INTEGER_TYPE_FAMILIES = {
+    "tinyint": "int",
+    "smallint": "int",
+    "int": "int",
+    "integer": "int",
+    "bigint": "long",
+    "long": "long",
+}
+
+
+def _integer_type_family(dtype: str) -> str | None:
+    """Return a supported integer family for an exact normalized SQL type alias."""
+    return _INTEGER_TYPE_FAMILIES.get(str(dtype).strip().lower())
+
 
 def flatten_nested_spec(nested_spec: Mapping[str, Any]) -> tuple[dict[str, Any], list[str]]:
     """Flatten a hierarchical specification into table specs and FK relationships.
@@ -54,10 +68,7 @@ def flatten_nested_spec(nested_spec: Mapping[str, Any]) -> tuple[dict[str, Any],
                 ),
                 None,
             )
-            if primary_column is not None and dtype_kind(primary_column.dtype) not in {
-                "int",
-                "long",
-            }:
+            if primary_column is not None and _integer_type_family(primary_column.dtype) is None:
                 raise ValueError(
                     "Nested generation currently supports integer primary keys only; "
                     f"table '{table_name}' declares primary key '{primary_column.name}' "
@@ -74,6 +85,21 @@ def flatten_nested_spec(nested_spec: Mapping[str, Any]) -> tuple[dict[str, Any],
                         f"The 'fk' value for table '{table_name}' must be a non-empty string."
                     )
                 fk_col = fk_col.strip()
+
+                if primary_column is not None and (
+                    fk_col == primary_column.name
+                    or any(
+                        foreign_key.column == primary_column.name
+                        for foreign_key in parsed_table.foreign_keys
+                    )
+                ):
+                    raise ValueError(
+                        f"Nested relationship '{table_name}.{fk_col} -> "
+                        f"{parent_name}.{parent_pk}' uses the child primary key as a "
+                        "foreign key. Shared child PK/FK columns are not supported by "
+                        "the current Pandas and Spark relational generators; use a "
+                        "separate integer primary key and foreign-key column."
+                    )
 
                 child_column_names = {column.name for column in parsed_table.columns}
                 if fk_col not in child_column_names:
@@ -94,11 +120,14 @@ def flatten_nested_spec(nested_spec: Mapping[str, Any]) -> tuple[dict[str, Any],
                     child_column = next(
                         column for column in parsed_table.columns if column.name == fk_col
                     )
-                    if dtype_kind(child_column.dtype) != dtype_kind(parent_column.dtype):
+                    child_type = _integer_type_family(child_column.dtype)
+                    parent_type = _integer_type_family(parent_column.dtype)
+                    if child_type is None or child_type != parent_type:
                         raise ValueError(
-                            f"Foreign key column '{table_name}.{fk_col}' has type "
-                            f"'{child_column.dtype}', but parent key '{parent_name}.{parent_pk}' "
-                            f"has type '{parent_column.dtype}'."
+                            f"Foreign key column '{table_name}.{fk_col}' has incompatible "
+                            f"integer key type '{child_column.dtype}', but parent key "
+                            f"'{parent_name}.{parent_pk}' has type '{parent_column.dtype}'. "
+                            "Use matching supported integer aliases."
                         )
 
                 expected_target = (parent_name, parent_pk)

@@ -252,7 +252,7 @@ def test_nested_existing_foreign_key_type_mismatch():
         }
     }
 
-    with pytest.raises(ValueError, match="has type 'string'.*has type 'int'"):
+    with pytest.raises(ValueError, match="incompatible integer key type 'string'.*has type 'int'"):
         generate_nested(spec)
 
 
@@ -518,3 +518,210 @@ def test_nested_normalized_name_collision():
     }
     with pytest.raises(ValueError, match="Duplicate table name 'subject'"):
         generate_nested(spec)
+
+
+@pytest.mark.parametrize("inline_reference", [False, True], ids=["inferred", "inline"])
+@pytest.mark.parametrize("child_rows", [1, 5], ids=["one-child", "more-children-than-parent"])
+def test_nested_rejects_shared_child_primary_and_foreign_key(inline_reference, child_rows):
+    reference = " REFERENCES faculty.faculty_id" if inline_reference else ""
+    spec = {
+        "faculty": {
+            "schema": "faculty_id int primary key",
+            "rows": 1,
+            "children": {
+                "subject": {
+                    "schema": f"faculty_id int primary key{reference}",
+                    "rows": child_rows,
+                }
+            },
+        }
+    }
+
+    with pytest.raises(ValueError, match="Shared child PK/FK columns are not supported"):
+        generate_nested(spec, seed=13)
+
+
+def test_nested_rejects_shared_pk_fk_with_custom_key_names():
+    spec = {
+        "faculty": {
+            "schema": "faculty_key integer primary key",
+            "rows": 2,
+            "children": {
+                "subject": {
+                    "schema": "faculty_key int primary key",
+                    "rows": 2,
+                    "fk": "faculty_key",
+                }
+            },
+        }
+    }
+
+    with pytest.raises(ValueError, match="subject.faculty_key.*child primary key"):
+        generate_nested(spec, seed=13)
+
+
+@pytest.mark.parametrize("dtype", ["point", "POINT"])
+def test_nested_rejects_point_primary_key_exactly(dtype):
+    spec = {
+        "faculty": {
+            "schema": f"faculty_id {dtype} primary key",
+            "rows": 2,
+            "children": {"subject": {"schema": "subject_id int primary key", "rows": 3}},
+        }
+    }
+
+    with pytest.raises(ValueError, match="integer primary keys only.*faculty_id"):
+        generate_nested(spec, seed=13)
+
+
+@pytest.mark.parametrize("dtype", ["point", "POINT"])
+def test_nested_rejects_point_foreign_key_exactly(dtype):
+    spec = {
+        "faculty": {
+            "schema": "faculty_id int primary key",
+            "rows": 2,
+            "children": {
+                "subject": {
+                    "schema": f"subject_id int primary key, faculty_id {dtype}",
+                    "rows": 3,
+                }
+            },
+        }
+    }
+
+    with pytest.raises(ValueError, match="incompatible integer key type '" + dtype):
+        generate_nested(spec, seed=13)
+
+
+def test_nested_spark_rejects_shared_pk_fk_before_session_creation():
+    spec = {
+        "faculty": {
+            "schema": "faculty_id int primary key",
+            "rows": 1,
+            "children": {
+                "subject": {
+                    "schema": "faculty_id int primary key REFERENCES faculty.faculty_id",
+                    "rows": 5,
+                }
+            },
+        }
+    }
+
+    with pytest.raises(ValueError, match="Shared child PK/FK columns are not supported"):
+        generate_nested(spec, engine="spark", seed=13)
+
+
+def test_nested_junction_table_supports_multiple_parent_foreign_keys():
+    spec = {
+        "student": {
+            "schema": "student_id int primary key",
+            "rows": 4,
+            "children": {
+                "enrollment": {
+                    "schema": (
+                        "enrollment_id int primary key, "
+                        "course_id int REFERENCES course.course_id"
+                    ),
+                    "rows": 12,
+                }
+            },
+        },
+        "course": {"schema": "course_id integer primary key", "rows": 3},
+    }
+
+    first = generate_nested(spec, seed=29)
+    second = generate_nested(spec, seed=29)
+    enrollment = first["enrollment"]
+
+    assert len(first["student"]) == 4
+    assert len(first["course"]) == 3
+    assert len(enrollment) == 12
+    assert first["student"]["student_id"].is_unique
+    assert first["course"]["course_id"].is_unique
+    assert enrollment["enrollment_id"].is_unique
+    assert set(enrollment["student_id"]).issubset(set(first["student"]["student_id"]))
+    assert set(enrollment["course_id"]).issubset(set(first["course"]["course_id"]))
+    pd.testing.assert_frame_equal(first["enrollment"], second["enrollment"])
+
+
+@pytest.mark.parametrize("engine", ["pandas", "spark"])
+def test_nested_rejects_nonempty_child_with_empty_parent_before_engine_start(engine):
+    spec = {
+        "parent": {
+            "schema": "parent_id int primary key",
+            "rows": 0,
+            "children": {"child": {"schema": "child_id int primary key", "rows": 2}},
+        }
+    }
+
+    with pytest.raises(ValueError, match="references empty parent table 'parent'"):
+        generate_nested(spec, engine=engine, seed=7)
+
+
+def test_nested_allows_empty_parent_and_empty_child():
+    spec = {
+        "parent": {
+            "schema": "parent_id int primary key",
+            "rows": 0,
+            "children": {"child": {"schema": "child_id int primary key", "rows": 0}},
+        }
+    }
+
+    data = generate_nested(spec, seed=7)
+    assert len(data["parent"]) == 0
+    assert len(data["child"]) == 0
+    assert "parent_id" in data["child"].columns
+
+
+def test_nested_spark_junction_table_preserves_multiple_parent_foreign_keys():
+    pytest.importorskip("pyspark")
+    from pyspark.sql import SparkSession
+
+    spark = (
+        SparkSession.builder.master("local[1]")
+        .appName("great-generator-nested-junction-test")
+        .config("spark.ui.enabled", "false")
+        .config("spark.driver.host", "127.0.0.1")
+        .getOrCreate()
+    )
+    spark.sparkContext.setLogLevel("ERROR")
+    try:
+        spec = {
+            "student": {
+                "schema": "student_id int primary key",
+                "rows": 4,
+                "children": {
+                    "enrollment": {
+                        "schema": (
+                            "enrollment_id int primary key, "
+                            "course_id int REFERENCES course.course_id"
+                        ),
+                        "rows": 12,
+                    }
+                },
+            },
+            "course": {"schema": "course_id integer primary key", "rows": 3},
+        }
+        data = generate_nested(spec, engine="spark", spark=spark, seed=29)
+        student = data["student"]
+        course = data["course"]
+        enrollment = data["enrollment"]
+
+        assert student.count() == 4
+        assert course.count() == 3
+        assert enrollment.count() == 12
+        assert student.select("student_id").distinct().count() == 4
+        assert course.select("course_id").distinct().count() == 3
+        assert enrollment.select("enrollment_id").distinct().count() == 12
+        student_ids = {row[0] for row in student.select("student_id").collect()}
+        course_ids = {row[0] for row in course.select("course_id").collect()}
+        enrollment_student_ids = {
+            row[0] for row in enrollment.select("student_id").distinct().collect()
+        }
+        enrollment_course_ids = {
+            row[0] for row in enrollment.select("course_id").distinct().collect()
+        }
+        assert enrollment_student_ids.issubset(student_ids)
+        assert enrollment_course_ids.issubset(course_ids)
+    finally:
+        spark.stop()

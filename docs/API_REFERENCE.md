@@ -662,19 +662,8 @@ from great_generator.ontology import generate_from_ontology, generate_synthetic_
 Ontology APIs require `great-generator[ontology]`. They implement an explicit
 RDF/OWL/SHACL subset and do not claim complete OWL reasoning.
 
-### Nested relational primary-key support
+### Nested relational primary-key and foreign-key support
 
-`generate_nested()` currently supports integer primary keys only (`int`, `integer`,
-`smallint`, `bigint`, and equivalent integer aliases). Both the Pandas and Spark
-schema-driven relational engines generate integer key sequences and sample child
-foreign keys from those parent values.
+`generate_nested()` supports exact normalized integer aliases for primary and nested foreign keys: `tinyint`, `smallint`, `int`, `integer`, `bigint`, and `long`. `int`/`integer` and `bigint`/`long` are compatible aliases; arbitrary names containing `int` (for example `point`) are not integer types.
 
-String, `varchar`, UUID, decimal/numeric, boolean, and other non-integer primary-key
-declarations are rejected with a `ValueError` before generation. They are not
-coerced to integers or silently emitted with a different type. Use integer primary
-keys until end-to-end typed key generation is implemented.
-
-An inline child `REFERENCES` clause must target the exact parent table and primary-key
-column implied by its nested position. A matching inline reference is accepted as-is;
-a conflicting target is rejected before relational generation. Unrelated inline
-foreign keys on other columns remain supported.
+A child primary-key column cannot also be its nested parent foreign-key column. The current Pandas and Spark relational engines generate PK and FK columns through separate paths, so nested generation rejects shared child PK/FK columns before generation. Declare a separate child PK and FK instead. Additional inline foreign keys remain supported, including junction-table references to multiple parent tables. A non-empty child cannot reference an empty parent; this is rejected before either engine starts. Empty parent/child pairs are valid. The nested specification describes FK topology, not cardinality constraints: repeated FK values are allowed, so one-to-one uniqueness is not guaranteed. Many-to-many relationships should use an explicit junction table with separate FKs. String, UUID, decimal/numeric, boolean, and other unsupported primary-key types continue to be rejected before generation.

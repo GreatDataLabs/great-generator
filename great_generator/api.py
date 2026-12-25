@@ -262,12 +262,29 @@ def generate_nested(
 
     The structure of the `nested_spec` dictionary encodes parent-child relationships.
     If a child node omits the 'fk' key, it is auto-inferred as '{parent_table}_id'.
-    Primary keys must use an integer type (for example int, integer, smallint, or
-    bigint); string, UUID, decimal, boolean, and other non-integer key types are
-    rejected because the Pandas and Spark relational generators currently emit
-    integer key sequences.
+    Primary keys and nested foreign keys must use matching, exact integer aliases
+    (tinyint, smallint, int, integer, bigint, or long); string, UUID, decimal,
+    boolean, and other non-integer key types are rejected because the Pandas and
+    Spark relational generators currently emit integer key sequences. A child
+    primary-key column cannot also serve as its nested foreign key: the current
+    engines generate those columns independently, so use separate PK and FK columns.
     """
     tables, relationships = flatten_nested_spec(nested_spec)
+    nested_schema, row_counts = relational_schema_from_specs(
+        tables=tables,
+        rows=rows,
+        relationships=relationships,
+    )
+    for child_table, table_schema in nested_schema.tables.items():
+        for foreign_key in table_schema.foreign_keys:
+            if row_counts[child_table] > 0 and row_counts[foreign_key.parent_table] == 0:
+                raise ValueError(
+                    f"Cannot generate {row_counts[child_table]} rows for table "
+                    f"'{child_table}' because foreign key '{child_table}.{foreign_key.column}' "
+                    f"references empty parent table '{foreign_key.parent_table}'. "
+                    "Generate at least one parent row or set the child row count to zero."
+                )
+
     return generate_relational(
         tables=tables,
         relationships=relationships,
