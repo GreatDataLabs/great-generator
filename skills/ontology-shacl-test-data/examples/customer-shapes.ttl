@@ -1,0 +1,11 @@
+@prefix ex: <https://example.invalid/skill/customer#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:CustomerShape a sh:NodeShape ;
+  sh:targetClass ex:Customer ;
+  sh:property [
+    sh:path ex:customerLabel ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string
+  ] .
