@@ -28,9 +28,10 @@ flowchart TD
 | ETL happy/invalid/boundary/CDC/SCD cases | `data-pipeline-test-pack` | Query or Databricks assertions |
 | Old/new schema impact and requested rebuild | `schema-change-regression` | Schema/relational generation |
 | StructType, Delta, UC or notebook testing | `databricks-test-data` | Reuse planning workflows above |
+| Offline tool contracts, metadata questions or mock retail refund testing | `agent-test-environment` | [AI testing overview](AI_TESTING_OVERVIEW.md); source checkout until released |
 
 Read [the skill index](../skills/README.md) and [capability audit](AGENT_SKILLS_AUDIT.md).
-These six workflows intentionally are not one skill per API. Benchmark execution,
+These workflows intentionally are not one skill per API. Benchmark execution,
 cloud provisioning, full migrations and production replay are outside this pack.
 
 ## Install the library and skill resources separately

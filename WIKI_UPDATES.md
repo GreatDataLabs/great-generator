@@ -686,3 +686,22 @@ only verifies access tokens as an OAuth resource server.
 
 Not yet. They remain planned until each adapter has meaningful generation,
 validation, examples and tests. No placeholder APIs are advertised.
+# Draft wiki update: Synthetic AI and Agentic Test Environments
+
+Add this only when the source branch is merged. The APIs are not present in the
+published 0.2.0 package.
+
+**Home:** Great Generator's offline AI testing preview generates schema-checked
+tool and output cases, catalog questions with graph evidence, and resettable
+synthetic retail refund sessions. It runs without an LLM or external services.
+
+**Getting started:** Install from the updated checkout with
+`python -m pip install -e ".[ai-testing]"`. Try
+`generate_agent_test_environment().validate()` from `great_generator.ai_testing`,
+then open the
+[retail example](https://github.com/GreatDataLabs/great-generator/tree/main/examples/synthetic_enterprise_agent_testing).
+
+**FAQ:** The mocked refund call never moves real funds. The reference report
+checks fixture expectations; it is not a real agent evaluation. There are no
+new MCP tools in this preview. See the
+[AI testing overview](https://github.com/GreatDataLabs/great-generator/blob/main/docs/AI_TESTING_OVERVIEW.md).

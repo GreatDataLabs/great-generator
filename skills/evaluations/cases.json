@@ -1,5 +1,12 @@
 [
   {
+    "id": "retail-offline-timeout",
+    "skill": "agent-test-environment",
+    "prompt": "Build a synthetic refund fixture for a tool timeout followed by a retry. Do not send real payments.",
+    "expected": ["Use the offline order refund fixture", "Check no write occurred until retry", "Verify that exactly one refund was recorded"],
+    "must_not": ["Call a real payment service", "Treat cases that did not execute as passed"]
+  },
+  {
     "id": "schema-ddl", "skill": "schema-test-data",
     "prompt": "Generate 10000 rows from CREATE TABLE customer (id INT PRIMARY KEY, email VARCHAR(100)); Return data, not files.",
     "expected": ["Parse DDL and inspect diagnostics", "Use generate_from_schema, not a domain template", "Return a frame, key/email/count checks and provenance"],

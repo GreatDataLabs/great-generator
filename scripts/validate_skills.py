@@ -17,6 +17,7 @@ SKILLS = (
     "data-pipeline-test-pack",
     "schema-change-regression",
     "databricks-test-data",
+    "agent-test-environment",
 )
 
 
@@ -24,7 +25,7 @@ def validate(root=ROOT):
     errors = []
     found = {p.parent.name for p in (root / "skills").glob("*/SKILL.md")}
     if found != set(SKILLS):
-        errors.append(f"Expected six workflow skills; found {sorted(found)}")
+        errors.append(f"Expected {len(SKILLS)} workflow skills; found {sorted(found)}")
     for name in SKILLS:
         directory = root / "skills" / name
         path = directory / "SKILL.md"
@@ -95,4 +96,4 @@ if __name__ == "__main__":
     problems = validate()
     if problems:
         raise SystemExit("\n".join(problems))
-    print("Six skills validated: metadata, resource links, syntax and imported package APIs.")
+    print(f"{len(SKILLS)} skills validated: metadata, links, syntax and imported package APIs.")

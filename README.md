@@ -50,6 +50,25 @@ Great Generator is built for teams that already know their schema but cannot use
 
 Great Generator is designed as a schema-first synthetic data platform: ingest schemas and metadata, understand fields and relationships, generate deterministic synthetic data, validate quality, and deliver DataFrames or files into the tools your team already uses.
 
+## Synthetic AI and Agentic Test Environments
+
+**Unreleased source preview.** Build offline tool-call and structured JSON fixtures,
+generate graph-verified catalog questions, or test a simulated retail refund flow
+against independently specified final states. No LLM or real API call is required.
+
+```python
+from great_generator.ai_testing import generate_agent_test_environment
+
+environment = generate_agent_test_environment()
+report = environment.validate()
+assert report["verified_oracles"] == 28
+```
+
+For schema-based fixtures, install `python -m pip install -e ".[ai-testing]"`
+from this checkout. See the [AI testing guide](docs/AI_TESTING_OVERVIEW.md)
+and [retail example and notebook](examples/synthetic_enterprise_agent_testing/).
+RAG, live agent runners, multi-agent workflows and new MCP tools are not included.
+
 ## Multi-model generation
 
 The repository now includes a reviewable multi-model foundation: generate canonical

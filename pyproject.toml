@@ -164,6 +164,7 @@ include = [
   "/research",
   "/skills",
   "/scripts/validate_skills.py",
+  "/scripts/validate_examples.py",
   "/tests",
 ]
 

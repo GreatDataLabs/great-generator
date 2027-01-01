@@ -12,11 +12,12 @@ Start with [installation and usage](../docs/AGENT_SKILLS.md).
 | Pipeline test pack | "Give me happy, boundary, CDC and history cases" | [data-pipeline-test-pack](data-pipeline-test-pack/SKILL.md) |
 | Schema regression | "What fixtures change with this schema?" | [schema-change-regression](schema-change-regression/SKILL.md) |
 | Databricks test data | "Create Spark fixtures for a disposable Delta target" | [databricks-test-data](databricks-test-data/SKILL.md) |
+| Offline agent test data | "Test a refund retry and verify final state" | [agent-test-environment](agent-test-environment/SKILL.md) |
 
 Copy an entire selected skill directory, including its references/examples/scripts,
 into your agent's supported skill location. Sibling skills are optional; routing
 never assumes they are installed. The top-level `evaluations` folder is a maintainer
-test resource, not a seventh skill. No skills are installed by `pip install` alone.
+test resource, not an installable skill. No skills are installed by `pip install` alone.
 
 Run the source-checkout checks:
 

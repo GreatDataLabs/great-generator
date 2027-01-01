@@ -80,6 +80,7 @@
         <a href="contract-to-test/">Contract-to-Test</a>
         <a href="#platforms">Platforms</a>
         <a href="ai-advisor/">AI Advisor</a>
+        <a href="#ai-testing">AI Testing</a>
         <a href="mcp-server/">MCP</a>
         <a href="#docs">Docs</a>
         <a class="nav-pill" href="https://github.com/GreatDataLabs/great-generator">GitHub</a>
@@ -611,6 +612,25 @@ spark_df.write.format("delta").mode("overwrite").save("dbfs:/tmp/demo_delta")</c
   --overwrite</code></pre>
         <pre><code>benchmarks/queries/retail_star_schema/q01_partition_filter.sql
 benchmarks/results_template/benchmark_results_template.csv</code></pre>
+      </div>
+    </section>
+
+    <section class="section split" id="ai-testing">
+      <div>
+        <p class="eyebrow">Unreleased source preview · Offline</p>
+        <h2>Test an agent’s tools and state without connecting production systems.</h2>
+        <p>Generate schema-checked tool calls, graph-verified catalog questions and fictional retail refund cases. Inspect retry, authorization, state transitions and unexpected writes with deterministic checks, not an LLM judge.</p>
+        <p><a href="https://github.com/GreatDataLabs/great-generator/blob/main/docs/AI_TESTING_OVERVIEW.md">AI testing guide</a> · <a href="https://github.com/GreatDataLabs/great-generator/tree/main/examples/synthetic_enterprise_agent_testing">Retail example</a> · <a href="https://github.com/GreatDataLabs/great-generator/tree/main/benchmarks/ai_testing">Measurement methodology</a></p>
+        <p class="note">RAG, multi-agent orchestration, live execution and MCP tools for these fixtures are not included in this preview.</p>
+      </div>
+      <div class="code-stack">
+        <pre><code># From a checkout containing this preview
+python -m pip install -e ".[ai-testing]"</code></pre>
+        <pre><code>from great_generator.ai_testing import generate_agent_test_environment
+
+environment = generate_agent_test_environment()
+report = environment.validate()
+assert report["verified_oracles"] == 28</code></pre>
       </div>
     </section>
 
