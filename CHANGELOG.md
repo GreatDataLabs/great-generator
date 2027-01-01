@@ -8,7 +8,7 @@ This project follows semantic versioning once public releases begin.
 
 | Version | Date | Release focus | Main changes |
 |---|---:|---|---|
-| Unreleased | TBD | Offline AI testing | Verified tool-call, structured-output and metadata fixtures; isolated retail refund tests with reset, deterministic failures and coverage |
+| Unreleased | TBD | Offline AI testing and advanced Agent Skills | Verified tool and metadata fixtures, isolated retail refund tests, and runnable workflows for cross-model checks, SHACL and catalog evaluation |
 | 0.2.0 | 2026-12-22 | Contract-driven and multi-model synthetic data | SQL workload contracts, Unity Catalog metadata generation, workflow skills, platform examples, cloud exports, Hugging Face interoperability, MongoDB and Cassandra generation, ontology and property-graph generation, cross-model consistency, and experimental secure remote MCP |
 | 0.1.8 | 2026-09-16 | Schema ingestion, optional MCP server, org documentation, and architecture | JSON Schema ingestion, dbt metadata ingestion, CSV/YAML/JSON data dictionary ingestion, query-aware examples, optional `great-generator[mcp]` extra, local-file MCP tools, safety controls, tests, sitemap, robots.txt, SEO metadata, GreatDataLabs documentation links, and architecture diagram |
 | 0.1.7 | 2026-08-15 | SQL DDL contracts and query-aware generation | Canonical contracts, `parse_ddl(...)`, stable contract hashing, structured parser diagnostics, documented ANSI/Spark/Databricks `CREATE TABLE` subset, optional query-aware generation, a runnable retail star-schema example, generation manifests, determinism docs, benchmark methodology, and citation metadata |
@@ -28,6 +28,8 @@ This project follows semantic versioning once public releases begin.
 - Added fictional metadata graphs with verified lineage, ownership and edge-removal answers.
 - Added an isolated retail refund simulator with deterministic reference cases, rollback and retry tests, and state/coverage reports.
 - Added an Agent Skill, runnable notebooks, a local defect-detection smoke script, and documentation for the supported offline workflows.
+- Added skills for cross-model consistency, ontology/SHACL fixtures, synthetic metadata inventories, and graph-verified metadata questions. Expanded the retail agent skill with permission and payload checks.
+- Added an advanced routing corpus, isolated fixture smoke tests, optional RDF/SHACL CI, and documentation of verified MCP tool coverage. RAG and general multi-agent fixture workflows remain unsupported.
 
 ## 0.2.0 - 2026-12-22
 

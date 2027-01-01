@@ -81,6 +81,7 @@
         <a href="#platforms">Platforms</a>
         <a href="ai-advisor/">AI Advisor</a>
         <a href="#ai-testing">AI Testing</a>
+        <a href="#agent-skills">Agent Skills</a>
         <a href="mcp-server/">MCP</a>
         <a href="#docs">Docs</a>
         <a class="nav-pill" href="https://github.com/GreatDataLabs/great-generator">GitHub</a>
@@ -632,6 +633,22 @@ environment = generate_agent_test_environment()
 report = environment.validate()
 assert report["verified_oracles"] == 28</code></pre>
       </div>
+    </section>
+
+    <section class="section" id="agent-skills">
+      <div class="section-heading">
+        <p class="eyebrow">Agent Skills · Unreleased source preview</p>
+        <h2>Pick a workflow that proves what your fixture is supposed to test.</h2>
+        <p>Use portable Agent Skills to generate test data with existing Python APIs and inspect the evidence. Copy a whole skill directory into a compatible client; pip does not install or activate skills.</p>
+      </div>
+      <div class="doc-grid">
+        <a href="https://github.com/GreatDataLabs/great-generator/tree/main/skills/multimodel-consistency-tests"><strong>Cross-model consistency</strong><span>Check the same IDs, values and references across multiple data models.</span></a>
+        <a href="https://github.com/GreatDataLabs/great-generator/tree/main/skills/ontology-shacl-test-data"><strong>Ontology and SHACL</strong><span>Validate local RDF fixtures and reproduce a deliberate shape violation.</span></a>
+        <a href="https://github.com/GreatDataLabs/great-generator/tree/main/skills/synthetic-metadata-catalog"><strong>Fictional metadata catalogs</strong><span>Generate table and dashboard assets, owner labels and lineage without a live catalog.</span></a>
+        <a href="https://github.com/GreatDataLabs/great-generator/tree/main/skills/metadata-agent-evaluation"><strong>Metadata agent evaluation</strong><span>Build questions with checked reference answers and graph evidence.</span></a>
+        <a href="https://github.com/GreatDataLabs/great-generator/tree/main/skills/agent-test-environment"><strong>Offline agent test environment</strong><span>Check tool payloads, mock permissions and retry behavior without real actions.</span></a>
+      </div>
+      <p><a href="https://github.com/GreatDataLabs/great-generator/blob/main/docs/ADVANCED_AGENT_SKILLS.md">Setup and runnable examples</a> · <a href="https://github.com/GreatDataLabs/great-generator/blob/main/docs/AGENT_SKILLS_EVALUATION.md">What the tests verify</a></p>
     </section>
 
     <section class="section split" id="mcp">

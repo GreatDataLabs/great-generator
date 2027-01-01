@@ -34,7 +34,9 @@ def run_example(seed=7, *, negative=False):
     rejection = None
     if negative:
         predicate = URIRef(VOCABULARY + "customerLabel")
-        first = sorted(instances.graph.triples((None, predicate, None)), key=lambda row: str(row[0]))[0]
+        first = sorted(
+            instances.graph.triples((None, predicate, None)), key=lambda row: str(row[0])
+        )[0]
         changed = Graph()
         for triple in instances.graph:
             if triple != first:
@@ -50,7 +52,9 @@ def run_example(seed=7, *, negative=False):
         "owl_logical_consistency": "not evaluated",
         "seed": seed,
         "engine": "rdflib",
-        "input_sha256": {item.name: sha256(item.read_bytes()).hexdigest() for item in (ontology, shapes)},
+        "input_sha256": {
+            item.name: sha256(item.read_bytes()).hexdigest() for item in (ontology, shapes)
+        },
         "great_generator_version": __version__,
         "skill_version": "1.0",
         "dependencies": {"rdflib": version("rdflib"), "pyshacl": version("pyshacl")},

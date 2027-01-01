@@ -231,10 +231,19 @@ checks API support, driver versus distributed generation, validation and write
 safety; it does not assume a workspace or promise untested scale.
 
 Start with [installation and usage](docs/AGENT_SKILLS.md),
-[the six skills](skills/README.md), and [the Databricks guide](docs/DATABRICKS_AGENT_SKILL.md).
+[the skill index](skills/README.md), and [the Databricks guide](docs/DATABRICKS_AGENT_SKILL.md).
 The skills are optional repository/source-distribution resources, not automatically
 installed into an agent by pip. [Audit and limitations](docs/AGENT_SKILLS_AUDIT.md)
 distinguish implemented helpers, existing MCP tools and runtime-dependent checks.
+
+### Advanced Agent Skills
+
+**Unreleased source preview.** Five workflows extend the existing skill pack:
+mock agent tools and retail state, cross-model identity consistency, RDF/SHACL
+validation, fictional catalog inventories, and metadata questions with verified
+answers. Start with the [selection guide and runnable examples](docs/ADVANCED_AGENT_SKILLS.md).
+Fixture checks run offline and do not establish live agent performance. Grounded
+RAG and general multi-agent reliability are [not included](docs/NEW_AGENT_SKILLS_IMPLEMENTATION_AUDIT.md).
 
 ## AI advisor layer
 

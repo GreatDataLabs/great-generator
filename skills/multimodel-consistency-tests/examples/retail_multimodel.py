@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from hashlib import sha256
 from importlib.metadata import version
 
 from great_generator import __version__, generate_multimodel
@@ -52,6 +53,7 @@ def run_example(seed=7, targets=TARGETS):
         "engine": "pandas",
         "dependencies": dependencies,
         "input_contract": CONTRACT,
+        "contract_sha256": sha256(json.dumps(CONTRACT, sort_keys=True).encode("utf-8")).hexdigest(),
         "artifact_paths": [],
     }
     return result, report, manifest

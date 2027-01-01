@@ -4,7 +4,7 @@ description: Generate and validate matching synthetic identities, values and rel
 license: MIT
 compatibility: Python 3.9+ with Great Generator multimodel support. RDF requires the ontology extra; the other local projections need no database driver.
 metadata:
-  author: Great Data Labs
+  author: Ravi Kiran Pagidi
   version: "1.0"
 ---
 

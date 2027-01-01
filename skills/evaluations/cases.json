@@ -1,5 +1,29 @@
 [
   {
+    "id": "cross-model-retail", "skill": "multimodel-consistency-tests",
+    "prompt": "Project the same fictional orders into SQL and MongoDB and prove that each references the same customer.",
+    "expected": ["Use one canonical contract", "Check identity, shared values and endpoints in each requested projection"],
+    "must_not": ["Generate independent IDs per target", "Connect to a live service"]
+  },
+  {
+    "id": "rdf-shacl-conformance", "skill": "ontology-shacl-test-data",
+    "prompt": "Make four local Turtle customers that validate against the supplied SHACL shapes.",
+    "expected": ["Check instance counts and actual SHACL conformance", "Report unsupported constraints"],
+    "must_not": ["Claim complete OWL reasoning", "Equate parsed RDF with SHACL validation"]
+  },
+  {
+    "id": "catalog-inventory", "skill": "synthetic-metadata-catalog",
+    "prompt": "Build a fictional catalog asset inventory with owner labels and dashboard lineage; no Q&A.",
+    "expected": ["Return only metadata", "Check namespace counts and edge endpoints"],
+    "must_not": ["Read Unity Catalog", "Claim measured profiles"]
+  },
+  {
+    "id": "metadata-impact-cases", "skill": "metadata-agent-evaluation",
+    "prompt": "Produce fictional downstream impact questions with expected answers and evidence paths.",
+    "expected": ["Verify answers against the graph", "Keep reference labels out of agent inputs"],
+    "must_not": ["Treat a generated model response as ground truth", "Claim model accuracy from reference checks"]
+  },
+  {
     "id": "retail-offline-timeout",
     "skill": "agent-test-environment",
     "prompt": "Build a synthetic refund fixture for a tool timeout followed by a retry. Do not send real payments.",

@@ -6,6 +6,10 @@ compatibility: A Python-capable Databricks or configured PySpark session with gr
 
 # Databricks test data
 
+For offline questions with fictional table and dashboard lineage use
+`metadata-agent-evaluation` if available. It does not read Unity Catalog or
+replace the separately authorized metadata-first Databricks workflow here.
+
 ## Activate, inspect and route
 
 Use for Spark/Delta/Unity Catalog fixture requests. Inspect current session,

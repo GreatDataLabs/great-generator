@@ -4,7 +4,7 @@ description: Generate fictional RDF individuals or synthetic ontology structure 
 license: MIT
 compatibility: Python 3.9+ with Great Generator and its ontology extra (RDFLib and pySHACL). The offline example uses local Turtle.
 metadata:
-  author: Great Data Labs
+  author: Ravi Kiran Pagidi
   version: "1.0"
 ---
 

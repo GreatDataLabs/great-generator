@@ -5,6 +5,12 @@ It covers positive routing, ambiguity, incomplete validation, prompt injection,
 unsafe writes, unsupported contracts and scale. Tests validate the corpus structure;
 they do not simulate an agent by searching for keywords in its answer.
 
+The [advanced routing corpus](advanced_routing_cases.json) adds 52 cases,
+including two unsupported requests with no valid route. Use its
+`expected_route`, `check`, and optional `exclude_route` when scoring live
+behavior. No live client run has been recorded for the advanced corpus.
+See [what the checks establish](../../docs/AGENT_SKILLS_EVALUATION.md).
+
 ## Run a real evaluation
 
 1. Pin the repository/skills revision, library and dependency versions.

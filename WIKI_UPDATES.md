@@ -2,6 +2,36 @@
 
 Use this copy to update the Great Generator GitHub Wiki after merging the schema-source ingestion changes.
 
+## Advanced Agent Skills — copy after the source branch is merged
+
+**Home.md — add this bullet:** Optional Agent Skills guide schema, relational,
+SQL, Spark and offline synthetic testing workflows. They select and validate
+existing APIs rather than generating rows with a model. See
+[Agent Skills](https://github.com/GreatDataLabs/great-generator/wiki/Agent-Skills).
+
+**Agent-Skills.md — new page:** Pick a complete skill directory from the
+[repository index](https://github.com/GreatDataLabs/great-generator/tree/main/skills)
+and register it in a location supported by your client. Installing the Python
+package does not install skills. See the
+[installation and discovery guide](https://github.com/GreatDataLabs/great-generator/blob/main/docs/AGENT_SKILLS.md).
+
+**Advanced-Agent-Skills.md — new page:** The unreleased source checkout adds
+cross-model identity checks, RDF and SHACL fixtures, fictional catalog inventories
+and metadata question sets with verified answers. The existing offline agent
+workflow covers mock tool schemas and retail retry, permissions and state.
+Choose inventory for metadata only; choose evaluation when you need labeled
+questions and evidence. Start with the
+[runnable examples](https://github.com/GreatDataLabs/great-generator/blob/main/docs/ADVANCED_AGENT_SKILLS.md).
+No grounded RAG, arbitrary multi-agent orchestration, or live metadata access is
+provided by these skills. The retail and metadata APIs are not in v0.2.0 on PyPI.
+
+**FAQ.md — add this question:** *Do the skills need a model, remote server, or
+automated upload?* No. The examples run offline; any export is a separate,
+explicit choice. See
+[MCP support](https://github.com/GreatDataLabs/great-generator/blob/main/docs/AGENT_SKILLS_MCP_MAPPING.md)
+and
+[what the evaluation covers](https://github.com/GreatDataLabs/great-generator/blob/main/docs/AGENT_SKILLS_EVALUATION.md).
+
 ---
 
 ## Home.md
