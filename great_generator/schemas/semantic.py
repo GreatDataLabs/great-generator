@@ -744,7 +744,7 @@ def dtype_kind(dtype: str) -> str:
         return "float"
     if "bigint" in normalized or "long" in normalized:
         return "long"
-    if "int" in normalized and "interval" not in normalized:
+    if "int" in normalized and "interval" not in normalized and normalized != "point":
         return "int"
     if "binary" in normalized or "bytes" in normalized:
         return "binary"

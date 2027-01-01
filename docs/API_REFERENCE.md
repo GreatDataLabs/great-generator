@@ -661,3 +661,9 @@ from great_generator.ontology import generate_from_ontology, generate_synthetic_
 
 Ontology APIs require `great-generator[ontology]`. They implement an explicit
 RDF/OWL/SHACL subset and do not claim complete OWL reasoning.
+
+### Nested relational primary-key and foreign-key support
+
+`generate_nested()` supports exact normalized integer aliases for primary and nested foreign keys: `tinyint`, `smallint`, `int`, `integer`, `bigint`, and `long`. `int`/`integer` and `bigint`/`long` are compatible aliases; arbitrary names containing `int` (for example `point`) are not integer types.
+
+A child primary-key column cannot also be its nested parent foreign-key column. The current Pandas and Spark relational engines generate PK and FK columns through separate paths, so nested generation rejects shared child PK/FK columns before generation. Declare a separate child PK and FK instead. Additional inline foreign keys remain supported, including junction-table references to multiple parent tables. A non-empty child cannot reference an empty parent; this is rejected before either engine starts. Empty parent/child pairs are valid. The nested specification describes FK topology, not cardinality constraints: repeated FK values are allowed, so one-to-one uniqueness is not guaranteed. Many-to-many relationships should use an explicit junction table with separate FKs. String, UUID, decimal/numeric, boolean, and other unsupported primary-key types continue to be rejected before generation.
