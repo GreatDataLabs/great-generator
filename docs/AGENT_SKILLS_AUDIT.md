@@ -5,6 +5,10 @@ Package metadata and `__version__` at the audit baseline: **0.1.8**. The audited
 platform, Hugging Face, cloud-export, and benchmark work was subsequently included
 in **0.2.0**. This historical audit does not independently change package behavior.
 
+For the newer workflows see the [advanced implementation audit](NEW_AGENT_SKILLS_IMPLEMENTATION_AUDIT.md).
+The [current MCP registry mapping](AGENT_SKILLS_MCP_MAPPING.md) supersedes the
+historical tool inventory below.
+
 ## Evidence and workflow fit
 
 | Area inspected | Relevant implementation | Decision |

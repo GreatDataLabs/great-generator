@@ -92,6 +92,7 @@ openai = ["openai>=1.40", "pydantic>=2.7"]
 ollama = ["pydantic>=2.7"]
 llamacpp = ["llama-cpp-python>=0.2.90", "pydantic>=2.7"]
 ai = ["anthropic>=0.39", "pydantic>=2.7"]
+ai-testing = ["jsonschema>=4.23,<5"]
 mcp = ["mcp>=1.0.0"]
 mcp-remote = [
   "mcp>=2.2,<3; python_version >= '3.11'",
@@ -163,6 +164,7 @@ include = [
   "/research",
   "/skills",
   "/scripts/validate_skills.py",
+  "/scripts/validate_examples.py",
   "/tests",
 ]
 

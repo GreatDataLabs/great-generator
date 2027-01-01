@@ -50,3 +50,8 @@ constraint-dropping retries. Validation that was skipped is **not run**, not pas
 See [the executable joined-query example](examples/query_fixture.py): it includes
 October date coverage and CHECKING/SAVINGS groups, then executes a fixed SELECT in
 an in-memory database. It performs no cloud operations or file writes.
+
+For text-to-SQL **evaluation inputs**, start with a supplied reference SELECT and
+schema. Use the [SQL contract example](examples/sql_contract.py) to compile
+witness rows and verified predicate outcomes for the supported subset. This skill
+does not generate SQL from prose or prove two arbitrary queries equivalent.

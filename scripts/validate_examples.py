@@ -14,6 +14,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 EXPECTED_FILES = [
+    "examples/ai_testing/tool_and_metadata_fixtures.ipynb",
+    "examples/synthetic_enterprise_agent_testing/end_to_end_demo.ipynb",
+    "examples/synthetic_enterprise_agent_testing/run_demo.py",
+    "examples/synthetic_enterprise_agent_testing/contracts/retail_environment.json",
     "examples/contract_to_test/01_schema_to_test_dataset.ipynb",
     "examples/contract_to_test/schema_to_test_dataset.py",
     "examples/contract_to_test/README.md",

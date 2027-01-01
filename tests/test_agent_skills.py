@@ -24,13 +24,21 @@ def test_skill_structure_links_and_public_imports():
     assert validator["validate"]() == []
 
 
-def test_six_skills_have_actionable_evaluation_cases():
+def test_skills_have_actionable_evaluation_cases():
     suite = json.loads((ROOT / "skills/evaluations/cases.json").read_text(encoding="utf-8"))
     names = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}
     assert {case["skill"] for case in suite} == names
     assert len({case["id"] for case in suite}) == len(suite)
     for case in suite:
         assert case["prompt"] and case["expected"] and case["must_not"]
+
+
+def test_ai_environment_skill_executes_without_artifacts(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    run = load("agent-test-environment", "examples/retail_refund.py")["run_example"]
+    result = run()
+    assert result["passed"] == 1 and result["not_executed"] == 27
+    assert not list(tmp_path.iterdir())
 
 
 @pytest.mark.parametrize(

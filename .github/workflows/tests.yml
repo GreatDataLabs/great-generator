@@ -23,7 +23,7 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -e ".[dev,ai-testing]"
       - name: Lint
         run: |
           ruff check .
@@ -54,11 +54,24 @@ jobs:
       - name: Run Spark tests
         run: pytest tests/test_spark_optional.py tests/test_spark_domains.py tests/test_agent_skills_spark.py
 
+  ontology-skill-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install optional semantic validation
+        run: python -m pip install -e ".[dev,ai-testing,ontology]"
+      - name: Verify cross-model RDF and positive/negative SHACL fixtures offline
+        run: pytest tests/test_advanced_agent_skills.py -k "rdf or shacl"
+
   package:
     runs-on: ubuntu-24.04
     needs:
       - test
       - spark-test
+      - ontology-skill-test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

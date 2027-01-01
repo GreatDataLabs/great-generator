@@ -6,6 +6,10 @@ compatibility: Python 3.9+ with great-generator; local Pandas fixtures. Spark co
 
 # Data pipeline test pack
 
+Use this workflow for invalid **records**, replay inputs and pipeline assertions.
+For mocked tool timeouts, permission denial or refund state, choose
+`agent-test-environment` if installed; record anomalies are not orchestration failures.
+
 ## Activate and inspect
 
 Use when the developer needs *cases*, not merely volume. Do not activate for a

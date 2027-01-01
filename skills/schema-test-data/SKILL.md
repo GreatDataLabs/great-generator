@@ -6,6 +6,11 @@ compatibility: Python 3.9+ with great-generator. Spark and YAML inputs need thei
 
 # Schema test data
 
+For a fictional asset inventory rather than rows, choose `synthetic-metadata-catalog`.
+Choose `ontology-shacl-test-data` for RDF contracts and conformance, or
+`agent-test-environment` for tool and structured-output contracts. These are
+optional companion skills; none is needed for generating ordinary tabular fixtures.
+
 ## Activate and route
 
 Use when a developer supplies a schema and wants usable synthetic rows. Do not
