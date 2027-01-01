@@ -1,0 +1,8 @@
+{
+  "as_of": "2025-02-01",
+  "policy": {
+    "window_days": 30,
+    "max_amount_cents": 50000,
+    "approval_above_cents": 25000
+  }
+}

@@ -79,11 +79,11 @@ class FixtureSet:
             expected = (
                 "unknown_tool"
                 if variant == "unknown_tool"
-                else "malformed_json"
-                if variant == "malformed_json"
-                else "valid"
-                if variant in _VALID
-                else "invalid"
+                else (
+                    "malformed_json"
+                    if variant == "malformed_json"
+                    else "valid" if variant in _VALID else "invalid"
+                )
             )
             keyword = case.get("expected_keyword")
             metadata_ok = True
@@ -219,9 +219,7 @@ def _compile(
         outcome = (
             variant
             if variant in ("unknown_tool", "malformed_json")
-            else "invalid"
-            if keyword is not None
-            else "valid"
+            else "invalid" if keyword is not None else "valid"
         )
         item: dict[str, Any] = {
             "scenario_id": f"{'TC' if kind == 'tool_calls' else 'SO'}-{index + 1:04d}",
